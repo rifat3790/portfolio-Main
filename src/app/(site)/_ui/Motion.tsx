@@ -11,6 +11,7 @@ import type Lenis from 'lenis';
  *               ("step": the same as "pin", but it clicks from one [data-step] child to the next and sets --k)
  *   data-swing  gets --a, the angle of a pendulum pushed by scrolling, by a sideways swipe or by dragging
  *   data-tape   runs faster while the page scrolls
+ *   data-tilt   gets --tx and --ty, where the mouse is from -1 to 1, so it can lean towards it
  *   .live       letters that grow wider near the pointer
  * Nothing runs for visitors who prefer reduced motion: the page is complete without it.
  */
@@ -41,6 +42,7 @@ export default function Motion() {
     const swings = new Map<Element, Pendulum>();
     const words = new Map<Element, Letters>();
     const tapes = new Set<Element>();
+    const tilts = new Set<HTMLElement>();
     const seen = new WeakSet<Element>();
     let frame = 0, lastY = scrollY, push = 0, turnY = scrollY;
     const pointer = { x: 0, y: 0, on: false };
@@ -136,6 +138,7 @@ export default function Motion() {
         if (el.dataset.scene) { if (on) scenes.set(el, -1); else scenes.delete(el); }
         if ('swing' in el.dataset) { if (on) swings.set(el, swings.get(el) ?? { el, angle: Number(el.dataset.swing) || 0, speed: 0, held: false }); else swings.delete(el); }
         if ('tape' in el.dataset) { if (on) tapes.add(el); else tapes.delete(el); el.toggleAttribute('data-off', !on); }
+        if ('tilt' in el.dataset) { if (on) tilts.add(el); else tilts.delete(el); }
         if (el.classList.contains('live')) {
           if (!on) words.delete(el);
           else if (!words.has(el)) {
@@ -148,11 +151,11 @@ export default function Motion() {
       wake();
     }, { rootMargin: '15%' });
 
-    const scan = () => main.querySelectorAll('[data-in], [data-scene], [data-swing], [data-tape], .live').forEach((el) => {
+    const scan = () => main.querySelectorAll('[data-in], [data-scene], [data-swing], [data-tape], [data-tilt], .live').forEach((el) => {
       if (seen.has(el)) return;
       seen.add(el);
       if (el.matches('[data-in]')) reveal.observe(el);
-      if (el.matches('[data-scene], [data-swing], [data-tape], .live')) active.observe(el);
+      if (el.matches('[data-scene], [data-swing], [data-tape], [data-tilt], .live')) active.observe(el);
     });
 
     // Dragging a pendulum: it follows the hand and is let go with its speed.
@@ -185,7 +188,9 @@ export default function Motion() {
       else if (Math.abs(scrollY - turnY) > 12) { root.toggleAttribute('data-down', scrollY > turnY && scrollY > 300); turnY = scrollY; }
       wake();
     };
-    const onPointer = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; if (words.size) wake(); };
+    const onPointer = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; if (words.size) wake();
+      for (const el of tilts) { el.style.setProperty('--tx', ((e.clientX / innerWidth) * 2 - 1).toFixed(2)); el.style.setProperty('--ty', ((e.clientY / innerHeight) * 2 - 1).toFixed(2)); }
+    };
 
     scan();
     const grown = new MutationObserver(scan);

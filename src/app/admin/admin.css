@@ -90,6 +90,7 @@ body { background: var(--bg); color: var(--text); font: 450 1rem/1.55 var(--font
 .a-field > :hover:is(input, textarea, select) { border-color: var(--edge); }
 .admin :is(input, textarea, select):focus-visible { border-color: var(--link); outline-offset: 0; outline-width: 1px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--mark) 45%, #0000); }
 .admin ::placeholder { color: var(--muted); opacity: 1; }
+.admin input:-webkit-autofill { transition: background-color 1s 1e6s; -webkit-text-fill-color: var(--fg); caret-color: var(--fg); }
 .a-head input[type='search'] { width: 230px; min-height: 44px; }
 .a-check { display: flex; align-items: center; gap: 12px; min-height: 46px; align-self: end; cursor: pointer; }
 .a-check input { appearance: none; position: relative; flex: none; width: 44px; height: 26px; border-radius: 99px; background: var(--edge); cursor: pointer; transition: background 0.2s; }

@@ -90,6 +90,7 @@ export default async function Home() {
     ...uses.map(([name, n]) => ({ name, note: `${n} project${n === 1 ? '' : 's'}`, group: 4, size: 0.85 + Math.min(n, 30) / 110 })),
   ];
   const about = s.aboutText.split(/\s+/);
+  const quote = s.aboutQuote.split(/\s+/);
 
   return (
     <>
@@ -166,11 +167,20 @@ export default async function Home() {
       )}
 
       {(s.photo || s.aboutQuote || s.values.length > 0) && (
-        <section className="wrap block person">
-          {s.photo && <Pic asset={s.photo} alt={s.name} sizes="(max-width: 900px) 92vw, 460px" className="person-photo" />}
-          <div>
-            {s.aboutQuote && <blockquote>{s.aboutQuote}</blockquote>}
-            {s.values.length > 0 && <ul className="values">{s.values.map((v) => <li key={v.title}><h3>{v.title}</h3><p>{v.description}</p></li>)}</ul>}
+        <section className="room" data-scene="pin">
+          <div className="room-hold">
+            <div className="wrap room-in">
+              {s.photo && (
+                <div className="stage">
+                  <i className="curtain" aria-hidden /><i className="curtain right" aria-hidden />
+                  <figure className="mirror" data-tilt><div><Pic asset={s.photo} alt={s.name} sizes="(max-width: 900px) 76vw, 460px" /></div></figure>
+                </div>
+              )}
+              <div className="room-side">
+                {s.aboutQuote && <blockquote style={vars({ '--n': quote.length })}>{quote.map((w, i) => <span key={i} style={vars({ '--i': i })}>{w} </span>)}</blockquote>}
+                {s.values.length > 0 && <ul className="plates">{s.values.map((v, i) => <li key={v.title} style={vars({ '--i': i, '--n': s.values.length })}><h3>{v.title}</h3><p>{v.description}</p></li>)}</ul>}
+              </div>
+            </div>
           </div>
         </section>
       )}
