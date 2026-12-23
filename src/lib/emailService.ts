@@ -23,11 +23,11 @@ const getDefaultAdminRecipients = (): string[] => {
   if (envRecipients) {
     return envRecipients.split(',').map((e) => e.trim()).filter(Boolean);
   }
-  return ['mdrifayethossen@gmail.com', 'rifayet.cse@gmail.com'];
+  return [];
 };
 
 const getDefaultSenderEmail = () =>
-  process.env.SMTP_USER || process.env.GMAIL_USER || 'rifayet.cse@gmail.com';
+  process.env.SMTP_USER || process.env.GMAIL_USER || process.env.ADMIN_EMAIL || '';
 
 const getTargetWhatsAppPhone = () => process.env.WHATSAPP_PHONE || '';
 

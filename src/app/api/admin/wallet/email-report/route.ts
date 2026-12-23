@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
 
     await dbConnect();
     const body = await req.json().catch(() => ({}));
-    const recipients = body.emails || ['mdrifayethossen@gmail.com', 'rifayet.cse@gmail.com'];
+    const recipients = body.emails || ['mdrifayethossen@gmail.com', process.env.ADMIN_EMAIL].filter(Boolean);
     const smtpPass = body.appPassword || process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '';
 
     // Fetch latest active month or current month

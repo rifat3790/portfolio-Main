@@ -251,7 +251,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const slot = body.slot || 'all'; // '9am' | '3pm' | '6pm' | '9pm' | '11pm' | 'month_end' | 'weekly_phase' | 'auto_create_month' | 'custom_broadcast' | 'all'
     const channel = body.channel || 'all'; // 'email' | 'telegram' | 'all'
-    const recipients = body.emails || ['mdrifayethossen@gmail.com', 'rifayet.cse@gmail.com'];
+    const recipients = body.emails || ['mdrifayethossen@gmail.com', process.env.ADMIN_EMAIL].filter(Boolean);
     const smtpPass = body.appPassword || process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '';
 
     if (slot === 'custom_broadcast') {

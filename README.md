@@ -1,162 +1,116 @@
-# 👑 REFAYET HOSSEN — Executive Full-Stack Portfolio, CMS & Financial Operating System
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
-  <img src="https://img.shields.io/badge/QuickChart_API-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="QuickChart API" />
-  <img src="https://img.shields.io/badge/Telegram_Bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Bot" />
-  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
-</p>
+<a href="https://rifatportfolio-beige.vercel.app"><img src=".github/readme/cover.svg" width="100%" alt="Rifayet Hossen, Shopify and full stack developer"></a>
 
----
+My portfolio, built like a small shop: projects hang on a brass rail, services sit on a watch dial, and the contact form is a parcel label.
 
-## 🌟 Executive Overview
+<a href="https://rifatportfolio-beige.vercel.app"><img src=".github/readme/visit.svg" width="250" alt="Visit the live site"></a>
 
-**Refayet Hossen Executive OS** is an ultra-luxury web platform, bespoke Content Management System (CMS), and real-time Financial Operating System designed for **Refayet Hossen** (Software Engineer & Full-Stack Digital Architect). 
+[Projects](https://rifatportfolio-beige.vercel.app/projects) · [Services](https://rifatportfolio-beige.vercel.app/services) · [About](https://rifatportfolio-beige.vercel.app/about) · [Articles](https://rifatportfolio-beige.vercel.app/articles) · [Contact](https://rifatportfolio-beige.vercel.app/contact)
 
-It seamlessly pairs high-art editorial visual typography with high-performance Next.js 16 App Router architecture, real-time MongoDB database persistence, QuickChart PNG visual infographic generators, multi-channel staggered notification dispatches (Email & Telegram), and an advanced Machine Learning financial intelligence engine.
+</div>
 
----
+<img src=".github/readme/rail.svg" width="100%" alt="">
 
-## ⚡ Key System Architecture
+## See it move
+
+<table>
+<tr>
+<td width="72%"><img src=".github/readme/demo.webp" width="100%" alt="The site on a computer: projects slide along the rail, then the dial turns through the services"></td>
+<td width="28%"><img src=".github/readme/phone.webp" width="100%" alt="The site on a phone: each project hangs over the last one while you scroll"></td>
+</tr>
+<tr>
+<td align="center">On a computer, projects slide along the rail</td>
+<td align="center">On a phone, they stack as you scroll</td>
+</tr>
+</table>
+
+## What I build
+
+<a href="https://rifatportfolio-beige.vercel.app/services"><img src=".github/readme/services.svg" width="100%" alt="Custom web, Shopify store, Shopify theme, WordPress, Wix, Webflow, Framer and full stack development"></a>
+
+<img src=".github/readme/rail.svg" width="100%" alt="">
+
+## What is inside
+
+| | |
+| :-- | :-- |
+| **Portfolio** | Projects with their own pages, services, process, experience, skills, testimonials, articles and FAQ, in a light and a dark theme |
+| **Content** | Every text, image and setting comes from MongoDB and is edited in a private dashboard. A change is live on the next visit |
+| **Contact** | A contact form, live chat and a newsletter |
+| **Dashboard** | Messages, chat, visitor statistics, search settings and forms for all content |
+| **Personal wallet** | A private money tracker with budgets, bills, loans, savings goals, month comparisons, and PDF and CSV downloads |
+
+## How it works
+
+**Fast.** Pages are built ahead of time and refreshed when content changes. Images are resized to WebP and cached for good. CSS arrives with the page, and heavy parts load only when they are needed.
+
+**Alive.** One small loop writes the scroll position into CSS variables, and CSS does the rest. There is no animation framework. The silk behind the first screen is a WebGL shader that stops when you cannot see it.
+
+**Headlines that fit.** They are set in [Anybody](https://fonts.google.com/specimen/Anybody), a font with adjustable width. The server works out the width that fills each line, so nothing jumps while the page loads.
+
+**For everyone.** It works from 320 px phones to wide screens, with a keyboard, and without motion for visitors who ask their device for less of it.
+
+## Built with
+
+| Part | Tools |
+| :-- | :-- |
+| Framework | Next.js 16, React 19, TypeScript |
+| Data | MongoDB, Mongoose |
+| Design | Plain CSS, View Transitions, WebGL |
+| Interaction | Lenis for smooth scrolling, Matter.js for the skills box |
+| Images and icons | Sharp, Lucide |
+| Hosting | Vercel |
+
+## Where things are
 
 ```
-  ┌─────────────────────────────────────────────────────────────────────────────┐
-  │                         REFAYET HOSSEN PLATFORM                              │
-  └──────────────────────┬───────────────────────────────┬──────────────────────┘
-                         │                               │
-        ┌────────────────┴──────────────┐   ┌────────────┴──────────────┐
-        │   Public Editorial Portfolio   │   │ Executive Admin Dashboard │
-        └────────────────┬──────────────┘   └────────────┬──────────────┘
-                         │                               │
-      ┌──────────────────┼──────────────────┐            ├─ 💼 Personal Wallet Operating System
-      │                  │                  │            ├─ 🤖 AI Financial Copilot Engine
-  🔮 Layouts         💬 AI Chat        📊 Projects       ├─ 🔔 Staggered 5-Slot Dispatch Hub
-  Engine              Assistant         & Journal        ├─ 📈 QuickChart Infographic Generator
-                                                         └─ 📅 1st-of-Month Auto-Month Lifecycle
+src/
+├─ app/(site)/     public pages, their styles and motion
+├─ app/admin/      dashboard and wallet
+├─ app/api/        server routes
+├─ app/media/      resized images
+├─ lib/            data loading, page content and helpers
+├─ models/         MongoDB models
+└─ fonts/          Anybody, with its license
 ```
 
----
+## Run it yourself
 
-## 🔮 1. Public Portfolio
+You need Node.js 20.9 or newer and a MongoDB database.
 
-- **Everything comes from MongoDB.** Projects, services, skills, experience, testimonials, articles, page headings, process, FAQs, menu and SEO are edited in `/admin` and go live on the next visit.
-- **Static pages.** `src/lib/site.ts` loads the content once; pages are prerendered and refreshed after each admin save.
-- **Images.** Uploads stay in MongoDB, and `/media/...` serves them as resized WebP files with permanent caching (`src/lib/media.ts`).
-- **Pages.** `/`, `/work`, `/work/[slug]`, `/blog`, `/blog/[slug]`, in dark and light themes.
-- **Motion.** CSS scroll-driven animations and View Transitions, with no animation library.
-
-### Admin
-
-`src/app/admin/config.ts` describes every form. To add a field, add it to the Mongoose model and to that file.
-
----
-
-## 💼 2. Personal Wealth & AI Financial Operating System (`Personal Wallet`)
-
-A 100% dynamic, MongoDB-backed 9-subtab executive financial operating system:
-
-### 📊 Key Wallet Subtabs & Features
-
-1. **📊 Single Month Ledger & 31-Day Heatmap Matrix:**
-   - Real-time tracking of Salary, Freelance Revenues, Addons, Bonuses, and Expenses.
-   - Interactive 31-Day expenditure timeline with no-spend streak indicators and peak outlay highlights.
-
-2. **🌐 Global Summary & Lifetime Capital Ledger:**
-   - Multi-month performance ledger table with gross inflows, outflows, savings margins, and health status badges.
-   - Global Portfolio Capital Allocation & Asset Reserve HUD (`Liquid Savings + Asset Valuation - Active Liabilities`).
-
-3. **📈 Smart Analytics & 4-Week Monthly Phase Breakdown:**
-   - Dynamic 4-week phase breakdown (Week 1: Days 1–7, Week 2: Days 8–14, Week 3: Days 15–21, Week 4: Days 22–31).
-   - Peak spending velocity detector and Peak Single Spending Date HUD (`exact date, amount, and top item`).
-
-4. **🏦 Wealth Vault & Net Worth Asset Coverage Radar:**
-   - Live asset management (Bank Deposits, Equities, Workstation Gear) with automated growth rate tracking and asset-to-liability coverage ratios.
-
-5. **🤖 AI Executive Copilot & Monte Carlo Risk Forecast:**
-   - **Monte Carlo 3-Tier Risk Forecast**: 1,000-iteration statistical simulation projecting Optimistic (-20% spend), Expected (current pace), and Conservative (+25% spend) month-end cash.
-   - **FIRE Freedom Roadmap Timeline**: Calculates Financial Independence (FIRE) target numbers and zero-income living runway months.
-
-6. **🎯 Category Budget Limits & Over-Spending Warnings:**
-   - Strict 8 core sector budget caps (`Food`, `Rent`, `Utility`, `Gadgets`, `Server`, `Entertainment`, `Parents`, `Other`).
-   - Unlisted custom expenses automatically map into the `Utility` sector cap, maintaining strict budget boundaries.
-
-7. **📅 1st-of-Month Auto-Month Creation Engine:**
-   - Automatically provisions missing month sheets on the 1st of every month (e.g. `August 2026`).
-   - Auto-detects total days in month and carries over remaining net cash into `carriedOverSavings`.
-
-8. **🔔 Staggered 5-Slot Automated Dispatch & QuickChart Infographics:**
-   - **Staggered Schedules (BST)**:
-     - 🌅 **9:00 AM BST**: Morning Kickoff & Daily Spending Cap Allowance.
-     - 🕒 **3:00 PM BST**: Mid-Day Pace & Category Over-Spending Alerts.
-     - 🕕 **6:00 PM BST**: Wealth Vault Net Worth & Active Debt Recovery Reminders.
-     - 🕘 **9:00 PM BST**: AI Executive Copilot, Monte Carlo Risk & Lifestyle Guidance.
-     - 🕛 **11:30 PM BST**: Day-End Closing Audit & Smart Analytics Infographics.
-   - **QuickChart Image Generation**: Automatically renders PNG chart infographics for Telegram dispatches alongside HTML monospace `<pre>` table summaries.
-
-9. **🔔 Dispatch Command Center Tab:**
-   - Dedicated interactive testing hub to preview, trigger, and audit all 5 daily slots, month-end closing dispatches, and weekly reports with 1-click test buttons.
-
----
-
-## 💬 3. Interactive AI Chat Assistant
-
-- Embedded conversational AI chat widget for site visitors.
-- Powered by a smart AI persona representing Refayet Hossen.
-- Persists all conversation logs directly into MongoDB for admin review.
-
----
-
-## 🛠️ Tech Stack & Dependencies
-
-| Category | Technology |
-| :--- | :--- |
-| **Framework** | Next.js 16 (App Router, Turbopack) |
-| **Language** | TypeScript (Strict Mode) |
-| **Database & ODM** | MongoDB & Mongoose |
-| **Infographic Engine** | QuickChart API (PNG Chart Rendering) |
-| **Styling System** | Vanilla CSS Modules with Luxury Design Tokens |
-| **Animations** | CSS scroll-driven animations and View Transitions |
-| **Icons** | Lucide React |
-| **Push Notifications** | Telegram Bot API (`sendPhoto`, `sendMessage`), Nodemailer |
-| **Auth** | JWT Tokens with HTTP-only Cookies |
-| **Hosting & Edge** | Vercel Serverless & Edge Network |
-
----
-
-## 🔒 Enterprise Security & Encryption Architecture
-
-- **Bank-Grade AES-256-GCM Encryption**: All sensitive communication payloads, token structures, and configuration keys are protected using native AES-256-GCM authenticated encryption with dynamic Initialization Vectors (IV) and 128-bit authentication tags.
-- **Server-Side Zero-Knowledge Isolation**: Database credentials, SMTP tokens, and Push Bot secrets are restricted strictly to server-side runtime environments (`process.env`), keeping client-side bundles 100% clean and zero-leak.
-- **HTTP-Only JWT Authentication**: Executive Admin routes enforce HTTP-Only, SameSite strict JWT cookie verification to prevent CSRF, XSS, or unauthorized API access.
-
----
-
-## 🚀 Installation & Local Setup
-
-### 2. Install Dependencies & Launch
 ```bash
-# Install package dependencies
+git clone https://github.com/rifat3790/portfolio-Main.git
+cd portfolio-Main
 npm install
+```
 
-# Run local development server
+Create a file named `.env.local` in the project folder and give these names your own values:
+
+| Name | What it is for |
+| :-- | :-- |
+| `MONGODB_URI` | Your database |
+| `JWT_SECRET` | Signs sessions. Use a long random text |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Your dashboard login |
+| `CRON_SECRET` | Protects the scheduled jobs. Use another long random text |
+
+```bash
 npm run dev
 ```
 
-Visit `http://localhost:3000` for the main portfolio, or `http://localhost:3000/admin` for the Executive Admin Portal & Financial OS.
+Then open `http://localhost:3000`. On Vercel, add the same names under Environment Variables. The build reads the database, so it needs them too.
 
----
+> [!IMPORTANT]
+> Never commit `.env.local` or paste its values into code, issues or screenshots. Git already ignores it here.
 
-## 🎨 Design
+<img src=".github/readme/rail.svg" width="100%" alt="">
 
-The site is a small shop: projects hang on a rail, services sit on a watch dial, the process is a receipt, the portrait is an arched gold mirror and the contact form is a parcel label. Colours are CSS variables at the top of `src/app/(site)/site.css` (public site) and `src/app/admin/admin.css` (admin and wallet).
+<div align="center">
 
-- **Headlines** are set in Anybody (`src/fonts`, Open Font License). `src/lib/wide.ts` changes the letter width so every line fills its column, and does so on the server, so nothing moves while the page loads.
-- **Motion** is one loop in `src/app/(site)/_ui/Motion.tsx`. It writes a few CSS variables (scroll progress, swing angle) and the CSS does the rest. Visitors who prefer reduced motion get the finished page without it.
-- **Silk** (`_ui/Silk.tsx`) is a small WebGL shader at a third of the resolution. It stops when it is off screen.
-- **Loaded only when needed:** Lenis (smooth wheel scrolling, desktop) and Matter.js (the skills box).
+**Have a store or a web app in mind?**
 
-## ☁️ Deploying on Vercel
+[Tell me about it](https://rifatportfolio-beige.vercel.app/contact)
 
-Set `MONGODB_URI` for **Production and Preview**: pages are built from the database, so a build without it fails. Also set `JWT_SECRET` (long and random), `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `CRON_SECRET`.
+Designed and built by [Rifayet Hossen](https://github.com/rifat3790). The Anybody font is used under the [Open Font License](src/fonts/OFL.txt).
+
+</div>
