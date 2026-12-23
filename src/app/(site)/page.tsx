@@ -26,8 +26,6 @@ const SERVICE_ICONS: Record<string, LucideIcon> = {
 
 const iconOf = (name: string) => SERVICE_ICONS[name.toLowerCase()] ?? Code;
 
-const PHOTO = '(max-width: 900px) 76vw, 460px';
-
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 /** Featured projects first, then the order set in the admin. */
@@ -175,18 +173,14 @@ export default async function Home() {
               {s.photo && (
                 <div className="stage">
                   <figure className="mirror" data-tilt>
-                    {Array.from({ length: 7 }, (_, i) => (
-                      <span key={i} className="slice" aria-hidden style={vars({ '--i': i, '--o': i - 3, '--far': Math.abs(i - 3), '--up': i % 2 ? 1 : -1 })}>
-                        <span className="frame"><Pic asset={s.photo!} alt="" sizes={PHOTO} /></span>
-                      </span>
-                    ))}
-                    <div className="frame"><Pic asset={s.photo} alt={s.name} sizes={PHOTO} /></div>
+                    {[1, 2, 3, 4, 5, 6].map((i) => <i key={i} className="ring" aria-hidden style={vars({ '--i': i })} />)}
+                    <div className="frame"><span className="glass"><Pic asset={s.photo} alt={s.name} sizes="(max-width: 900px) 76vw, 540px" /></span></div>
                   </figure>
                 </div>
               )}
               <div className="room-side">
                 {s.aboutQuote && <blockquote style={vars({ '--n': quote.length })}>{quote.map((w, i) => <span key={i} style={vars({ '--i': i })}>{w} </span>)}</blockquote>}
-                {s.values.length > 0 && <ul className="plates">{s.values.map((v, i) => <li key={v.title} style={vars({ '--i': i, '--n': s.values.length })}><h3>{v.title}</h3><p>{v.description}</p></li>)}</ul>}
+                {s.values.length > 0 && <ul className="cards">{s.values.map((v, i) => <li key={v.title} style={vars({ '--i': i, '--n': s.values.length })}><h3>{v.title}</h3><p>{v.description}</p></li>)}</ul>}
               </div>
             </div>
           </div>
