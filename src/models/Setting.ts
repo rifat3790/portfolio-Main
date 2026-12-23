@@ -71,6 +71,7 @@ export interface ISetting extends Document {
   email?: string;
   phone?: string;
   githubUser?: string;
+  githubHide?: string;
   linkedin?: string;
   whatsapp?: string;
   navbarLinks: INavbarLink[];
@@ -190,6 +191,7 @@ const SettingSchema = new Schema<ISetting>({
   email: { type: String },
   phone: { type: String },
   githubUser: { type: String },
+  githubHide: { type: String },
   linkedin: { type: String },
   whatsapp: { type: String },
   navbarLinks: {

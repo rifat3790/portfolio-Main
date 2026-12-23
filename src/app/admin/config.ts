@@ -208,7 +208,8 @@ export const SETTINGS: Record<string, SettingsPage> = {
       { title: 'Contact', fields: [
         { name: 'email', label: 'Email', type: 'email', half: true }, { name: 'phone', label: 'Phone', half: true },
         { name: 'whatsapp', label: 'WhatsApp number', half: true, hint: 'With country code.' },
-        { name: 'githubUser', label: 'GitHub username', half: true, hint: 'Used for the link and the GitHub section. Leave empty to hide both.' }, { name: 'linkedin', label: 'LinkedIn profile', type: 'url', half: true },
+        { name: 'githubUser', label: 'GitHub username', half: true, hint: 'Used for the link and the GitHub section. Leave empty to hide both.' },
+        { name: 'githubHide', label: 'GitHub repositories to hide', half: true, hint: 'Names, separated with commas.' }, { name: 'linkedin', label: 'LinkedIn profile', type: 'url', half: true },
       ] },
       { title: 'Menu', fields: [{ name: 'navbarLinks', label: 'Link', type: 'list', fields: [{ name: 'label', label: 'Text', required: true, half: true }, { name: 'url', label: 'Link', required: true, half: true, hint: 'For example /about, /projects, /work or /blog' }] }] },
       { title: 'Projects', fields: [

@@ -186,7 +186,7 @@ async function loadSite() {
       email: text(s.email, text(s.aboutEmail)),
       phone: text(s.phone),
       whatsapp: text(s.whatsapp).replace(/\D/g, ''),
-      githubUser, github: githubUser && `https://github.com/${githubUser}`,
+      githubUser, githubHide: text(s.githubHide).split(',').map((n) => n.trim()).filter(Boolean), github: githubUser && `https://github.com/${githubUser}`,
       linkedin: webUrl(s.linkedin),
       footer: text(s.footerText, `© ${new Date().getFullYear()} Refayet Hossen`),
       nav: (Array.isArray(s.navbarLinks) ? s.navbarLinks : []).map((l: any) => ({ label: text(l?.label), url: toPath(text(l?.url)) })).filter((l: any) => l.label && l.url) as { label: string; url: string }[],
@@ -203,7 +203,7 @@ async function loadSite() {
 export type Site = Awaited<ReturnType<typeof loadSite>>;
 export type SitePost = Site['posts'][number];
 
-const cachedSite = unstable_cache(loadSite, ['site-v5'], { tags: [SITE_TAG], revalidate: 3600 });
+const cachedSite = unstable_cache(loadSite, ['site-v6'], { tags: [SITE_TAG], revalidate: 3600 });
 
 let buildCopy: Promise<Site> | undefined;
 
