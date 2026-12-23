@@ -111,8 +111,8 @@ export function Projects({ site }: Props) {
         <div className="rail-track" data-swing tabIndex={0} role="group" aria-label={c.workTitle}>
           <div className="rail-head"><Wide text={c.workTitle} em={[4.6, 3.4]} /><p className="lede">{c.workIntro}</p></div>
           {work.map((p, i) => (
-            <div className="hanger" key={p.id} style={vars({ '--m': [1, 0.72, 1.2, 0.85][i % 4], '--rest': `${[-1.6, 1.1, -0.7, 1.8][i % 4]}deg` })}>
-              <WorkCard project={p} sizes="(max-width: 700px) 80vw, 64vh" />
+            <div className="hanger" key={p.id} data-in style={vars({ '--m': [1, 0.72, 1.2, 0.85][i % 4], '--rest': `${[-1.6, 1.1, -0.7, 1.8][i % 4]}deg` })}>
+              <WorkCard project={p} sizes="(max-width: 900px) 88vw, 64vh" />
             </div>
           ))}
           <Link href="/work" className="rail-end"><Wide as="span" text={`See all ${projects.length} projects`} lines={[3, 3]} em={[3, 3]} /><span className="go-dot" aria-hidden><ArrowRight size={34} /></span></Link>
