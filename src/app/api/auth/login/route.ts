@@ -1,42 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sameSecret, signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { UserError } from '@/lib/api';
+import { sameSecret, signToken } from '@/lib/auth';
+import { checkCode } from '@/lib/two-factor';
 
+/** Password first, then a code from the authenticator app. Only both together give a session. */
 export async function POST(req: NextRequest) {
   try {
-    const { email, password } = await req.json();
-    const adminEmail = process.env.ADMIN_EMAIL;
-    const adminPassword = process.env.ADMIN_PASSWORD;
+    const { email, password, code, setup } = await req.json();
+    const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) throw new UserError('Admin credentials are not set on the server.', 500);
 
-    if (!adminEmail || !adminPassword) {
-      return NextResponse.json(
-        { error: 'Admin credentials are not set on the server. Contact administrator.' },
-        { status: 500 }
-      );
-    }
+    // The wallet asks for the password only and sends no email.
+    const emailOk = email === undefined || sameSecret(String(email).trim().toLowerCase(), ADMIN_EMAIL.toLowerCase());
+    if (!sameSecret(String(password ?? ''), ADMIN_PASSWORD) || !emailOk) throw new UserError('The email or password is wrong.', 401);
 
-    // The wallet app asks for the password only and sends no email.
-    const emailOk = email === undefined || sameSecret(String(email).trim().toLowerCase(), adminEmail.toLowerCase());
-    if (!sameSecret(String(password ?? ''), adminPassword) || !emailOk) {
-      return NextResponse.json(
-        { error: 'The email or password is wrong.' },
-        { status: 401 }
-      );
-    }
+    const next = await checkCode(String(code ?? '').replace(/\D/g, ''), typeof setup === 'string' ? setup : undefined);
+    if (next) return NextResponse.json(next);
 
-    const token = signToken();
-    const cookieStore = await cookies();
-    cookieStore.set('admin_token', token, {
+    (await cookies()).set('admin_token', signToken(), {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       maxAge: 60 * 60 * 24 * 7, // 7 days
       path: '/',
     });
-
-    return NextResponse.json({ success: true, message: 'Logged in successfully' });
+    return NextResponse.json({ success: true });
   } catch (error) {
+    if (error instanceof UserError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error('Login API error:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'The server could not finish this. Try again.' }, { status: 500 });
   }
 }

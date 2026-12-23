@@ -12,17 +12,20 @@ function getJwtSecret(): string {
 
 export interface DecodedToken {
   isAdmin: boolean;
+  /** Set when the login was confirmed with a code. Sessions from before that do not count. */
+  mfa: boolean;
   exp: number;
 }
 
+/** A session of 7 days. Only call this after the password and the code were both right. */
 export function signToken(): string {
-  // Signs token valid for 7 days
-  return jwt.sign({ isAdmin: true }, getJwtSecret(), { expiresIn: '7d' });
+  return jwt.sign({ isAdmin: true, mfa: true }, getJwtSecret(), { expiresIn: '7d' });
 }
 
 export function verifyToken(token: string): DecodedToken | null {
   try {
-    return jwt.verify(token, getJwtSecret()) as DecodedToken;
+    const session = jwt.verify(token, getJwtSecret()) as DecodedToken;
+    return session.mfa === true ? session : null;
   } catch {
     return null;
   }
