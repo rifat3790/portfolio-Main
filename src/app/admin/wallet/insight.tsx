@@ -1,12 +1,12 @@
 'use client';
 
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Activity, ArrowLeftRight, BarChart3, Briefcase, CalendarDays, Clock, Download, FileText, Flame, Layers, PiggyBank, Rocket, ShieldCheck, Sliders, Target, TrendingUp } from 'lucide-react';
+import { Activity, ArrowLeftRight, BarChart3, Briefcase, Clock, Download, FileText, Flame, Layers, PiggyBank, Rocket, ShieldCheck, Sliders, Target, TrendingUp } from 'lucide-react';
 import * as L from './lib';
-import { Card, Choice, Columns, Facts, INCOME, Pill, Ranking, SPENT, Slider, Split, Table, Trend, useWallet } from './parts';
+import { Card, Choice, Columns, Facts, Ranking, SPENT, SaveButton, Slider, Split, Table, Trend, useWallet } from './parts';
 
 export function Reports() {
-  const { months: all, money, openMonth } = useWallet();
+  const { months: all, money } = useWallet();
   const [range, setRange] = useState<'3' | '6' | '12' | 'all'>('all'), [cat, setCat] = useState('');
   const months = range === 'all' ? all : all.slice(-Number(range));
   const t = L.totalsOf(months), cats = L.byCategory(months.flatMap((m) => m.expenses)), shown = cat && cats.some((c) => c.label === cat) ? cat : cats[0]?.label ?? 'Food';
@@ -14,24 +14,18 @@ export function Reports() {
   const label = (m: L.Month) => ({ label: m.monthName.slice(0, 3), title: m.monthName });
   return (
     <div className="w-page">
-      <div className="w-bar"><Choice label="Period" value={range} options={[{ id: '3', label: '3 months' }, { id: '6', label: '6 months' }, { id: '12', label: '12 months' }, { id: 'all', label: 'All time' }]} onChange={setRange} /><div className="w-tools"><button type="button" className="a-btn" onClick={() => L.allCsv(months)}><FileText size={16} /> CSV</button><button type="button" className="a-btn" onClick={() => L.allPdf(months)}><Download size={16} /> PDF</button></div></div>
+      <div className="w-bar"><Choice label="Period" value={range} options={[{ id: '3', label: '3 months' }, { id: '6', label: '6 months' }, { id: '12', label: '12 months' }, { id: 'all', label: 'All time' }]} onChange={setRange} /><div className="w-tools"><SaveButton file={() => L.allCsv(months)}><FileText size={16} /> CSV</SaveButton><SaveButton file={() => L.allPdf(months)}><Download size={16} /> PDF</SaveButton></div></div>
       <Facts items={[
         { label: 'Income', value: money(t.income), note: `${money(t.avgIncome)} a month`, icon: TrendingUp }, { label: 'Spent', value: money(t.spent), note: `${money(t.avgSpent)} a month`, icon: Flame },
         { label: 'Saved', value: money(t.gross), note: `${money(t.gross / months.length)} a month`, icon: PiggyBank }, { label: 'Savings rate', value: `${saved.toFixed(0)}%`, note: saved >= 20 ? 'Above the common 20% goal' : 'The common goal is 20%', tone: saved >= 20 ? 'good' : 'warn', icon: ShieldCheck },
       ]} />
       <div className="w-grid">
-        <Card wide title="Income and spending" icon={BarChart3} intro="Select a month to open it."><Columns series={[INCOME, SPENT]} money={money} onPick={(i) => openMonth(months[i]._id, 'month')} rows={months.map((m) => ({ ...label(m), values: [L.incomeOf(m), L.spentOf(m)] }))} /></Card>
         <Card title="Balance" icon={Activity} intro="At the end of each month"><Trend name="Balance" money={money} points={months.map((m) => ({ label: m.monthName, value: L.balanceOf(m) }))} /></Card>
         <Card title="Where income comes from" icon={Briefcase}>
           <Split money={money} parts={[{ name: 'Salary', value: salary, color: 'var(--w-1)' }, { name: 'Side work', value: side, color: 'var(--w-2)' }, { name: 'Bonus', value: bonus, color: 'var(--w-3)' }, { name: 'Borrowed', value: other, color: 'var(--w-4)' }].filter((p) => p.value > 0).map((p) => ({ ...p, percent: L.share(p.value, t.income) }))} />
         </Card>
         <Card title="Where money goes" icon={Layers}><Ranking rows={cats.map((c) => ({ ...c, note: `${money(c.value)}, ${Math.round(L.share(c.value, t.spent))}%` }))} /></Card>
         <Card title="One category over time" icon={BarChart3} intro={`${money((cats.find((c) => c.label === shown)?.value ?? 0) / months.length)} a month on average`} tools={<select className="w-pick" aria-label="Category" value={shown} onChange={(e) => setCat(e.target.value)}>{cats.map((c) => <option key={c.label}>{c.label}</option>)}</select>}><Columns series={[SPENT]} money={money} rows={months.map((m) => ({ ...label(m), values: [L.spentOn(m, shown)] }))} /></Card>
-        <Card wide title="Month by month" icon={CalendarDays}>
-          <Table head={['Month', 'Salary', 'Side work', 'Bonus', 'Income', 'Spent', 'Saved', 'Balance', '']} empty="No months yet." rows={[...months].reverse().map((m) => { const left = L.incomeOf(m) - L.spentOf(m); return { key: m._id, cells: [
-            <button key="m" type="button" className="w-link" onClick={() => openMonth(m._id, 'month')}>{m.monthName}</button>, money(L.salaryOf(m)), money(L.addonOf(m)), money(L.bonusOf(m)), money(L.incomeOf(m)), money(L.spentOf(m)), <Pill key="s" tone={left >= 0 ? 'good' : 'bad'}>{money(left)}</Pill>, <strong key="b">{money(L.balanceOf(m))}</strong>,
-            <button key="p" type="button" className="a-icon" onClick={() => L.monthPdf(m)} aria-label={`PDF of ${m.monthName}`}><Download size={15} /></button>] }; })} />
-        </Card>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import type { Values } from '../config';
 import { Fields, LoadState, Modal, PanelHead, api, setValue, useFeedback, useLoad } from '../ui';
 import { backup, balanceOf, currentOf, lentOf, pendingLoans, type Month } from './lib';
 import MonthTab from './MonthTab';
-import { Note, WalletContext, type FormSpec, type WalletState } from './parts';
+import { Note, SaveButton, WalletContext, type FormSpec, type WalletState } from './parts';
 import { WALLET_TABS, isWalletTab } from './tabs';
 import './wallet.css';
 
@@ -17,7 +17,7 @@ const track = (pick: (m: typeof import('./track')) => React.ComponentType) => dy
 const insight = (pick: (m: typeof import('./insight')) => React.ComponentType) => dynamic(() => import('./insight').then(pick), { loading });
 const TABS: Record<string, React.ComponentType> = {
   budget: track((m) => m.Budget), bills: track((m) => m.Bills), people: track((m) => m.People), savings: track((m) => m.Savings),
-  reports: insight((m) => m.Reports), records: insight((m) => m.Records), planner: insight((m) => m.Planner), alerts: dynamic(() => import('./Alerts'), { loading }),
+  months: dynamic(() => import('./Months'), { loading }), reports: insight((m) => m.Reports), records: insight((m) => m.Records), planner: insight((m) => m.Planner), alerts: dynamic(() => import('./Alerts'), { loading }),
 };
 
 function WalletForm({ spec, close }: { spec: FormSpec; close: () => void }) {
@@ -57,7 +57,7 @@ export default function Wallet({ base }: { base: string }) {
   const go = useCallback((id: string) => { history.pushState(null, '', id === 'month' ? base : `${base}/${id}`); document.querySelector('.a-main')?.scrollTo(0, 0); }, [base]);
   const about = WALLET_TABS.find((t) => t.id === tab)!;
   const month = (!about.latest && months?.find((m) => m._id === chosen)) || (months && currentOf(months));
-  useEffect(() => { const t = setTimeout(() => { void import('./track'); void import('./insight'); }, 1200); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => { void import('./track'); void import('./insight'); void import('./Months'); }, 1200); return () => clearTimeout(t); }, []);
   const money = useCallback((n: number, symbol = '৳') => (hidden ? '••••' : `${n < 0 ? '-' : ''}${symbol}${Math.abs(Math.round(n || 0)).toLocaleString()}`), [hidden]);
 
   const state = useMemo<WalletState | null>(() => months && month ? {
@@ -106,7 +106,7 @@ export default function Wallet({ base }: { base: string }) {
     <div className="wallet">
       <PanelHead title="Wallet" intro={about.intro}>
         <button type="button" className="a-btn" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff size={17} /> : <Eye size={17} />} {hidden ? 'Show amounts' : 'Hide amounts'}</button>
-        <button type="button" className="a-btn" disabled={!months} onClick={() => backup(months!)}><Archive size={17} /> Backup</button>
+        <SaveButton disabled={!months} file={() => backup(months!)}><Archive size={17} /> Backup</SaveButton>
         <button type="button" className="a-btn main" disabled={!months} onClick={addMonth}><Plus size={17} /> Add month</button>
       </PanelHead>
       <nav ref={strip} className="w-tabs" aria-label="Wallet">

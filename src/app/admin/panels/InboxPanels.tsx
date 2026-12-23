@@ -5,6 +5,7 @@ import { ArrowLeft, Download, ImagePlus, Mail, Send, Trash2, X } from 'lucide-re
 import { formatDate } from '@/lib/format';
 import { fileToDataUrl } from '@/lib/image-client';
 import { LoadState, PanelHead, api, useFeedback, useLoad } from '../ui';
+import { saveCsv } from '../save';
 
 const time = (iso: string) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -222,14 +223,7 @@ export function NewsletterPanel() {
       toast((e as Error).message, 'error');
     }
   };
-  const download = () => {
-    // A leading quote stops spreadsheet programs from running an address as a formula.
-    const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
-    const csv = ['Email,Subscribed', ...(data ?? []).map((s) => `${cell(s.email)},${s.createdAt.slice(0, 10)}`)].join('\n');
-    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'subscribers.csv' });
-    link.click();
-    URL.revokeObjectURL(link.href);
-  };
+  const download = () => toast(`Downloaded ${saveCsv('subscribers.csv', [['Email', 'Subscribed'], ...(data ?? []).map((s) => [s.email, s.createdAt.slice(0, 10)])])}`, 'success');
 
   return (
     <>

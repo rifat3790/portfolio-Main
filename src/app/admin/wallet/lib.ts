@@ -1,4 +1,6 @@
 /** Wallet data and every calculation that more than one tab uses. No React here. */
+import { saveCsv, saveFile } from '../save';
+import type { Statement } from './pdf';
 
 export interface Expense { _id?: string; description: string; amount: number; category: string; date: string }
 export type Income = Expense;
@@ -60,6 +62,7 @@ export const expectedOf = (m: Month) => amounts(m.potentialAddons?.filter((p) =>
 /** Money earned this month, with borrowed money that is still in hand. */
 export const incomeOf = (m: Month) => (m.salary || 0) + (m.addon || 0) + (m.bonus || 0) + amounts(m.incomes) + borrowedOf(m);
 export const spentOf = (m: Month) => amounts(m.expenses);
+export const savedOf = (m: Month) => incomeOf(m) - spentOf(m);
 export const pendingLoans = (m?: Month) => (m?.loans ?? []).filter((l) => l.status === 'Pending');
 export const lentOf = (m: Month) => amounts(pendingLoans(m));
 export const returnedOf = (m: Month) => amounts(m.loans?.filter((l) => l.status === 'Returned'));
@@ -174,6 +177,14 @@ export function totalsOf(months: Month[]) {
     avgIncome: income / n, avgSpent: spent / n, avgSaved: (income - spent) / n, runway: spent > 0 ? balance / (spent / n) : Infinity,
   };
 }
+/** The highest and the lowest month. The running month only counts when asked: it is not finished. */
+export function recordsOf(months: Month[], running = false) {
+  const closed = months.filter((m) => !daysOf(m).current), list = running || closed.length < 2 ? months : closed;
+  return ([['Income', incomeOf], ['Spending', spentOf], ['Saving', savedOf]] as const).map(([name, pick]) => {
+    const sorted = list.map((month) => ({ month, value: pick(month) })).sort((a, b) => b.value - a.value);
+    return { name, high: sorted[0], low: sorted.at(-1)!, average: sum(sorted, (x) => x.value) / list.length };
+  });
+}
 export const showMonths = (n: number) => (Number.isFinite(n) ? `${n.toFixed(1)} months` : 'No spending yet');
 
 /** Value after some years with a monthly deposit, at a yearly growth of `yearly` (0.05 is 5%). */
@@ -190,65 +201,51 @@ export const byCategory = (expenses: Expense[]) => {
 
 /* ---------- Files ---------- */
 
-function save(name: string, type: string, content: string) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([content], { type }));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-}
-/** Quotes a cell, and stops a spreadsheet from running text that looks like a formula. */
-const cell = (v: unknown) => { const s = String(v ?? ''); return typeof v === 'number' ? s : `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
-const csv = (rows: unknown[][]) => `\ufeff${rows.map((r) => r.map(cell).join(',')).join('\n')}`;
 const fullDate = (d?: string) => (d ? new Date(d).toLocaleDateString('en-GB') : '');
 const expenseRow = (e: Expense) => [fullDate(e.date), e.category, e.description, e.amount];
 const loanRow = (l: Loan) => [l.personName, l.amount, fullDate(l.date), fullDate(l.dueDate), l.status, fullDate(l.returnedDate), l.notes];
 const LOAN_HEAD = ['Person', 'Amount', 'Given', 'Due', 'Status', 'Returned', 'Notes'];
 
-export const backup = (months: Month[]) => save(`Wallet_Backup_${dayKey()}.json`, 'application/json', JSON.stringify(months, null, 2));
-export const monthCsv = (m: Month) => save(`Wallet_${m.monthName.replace(/\s+/g, '_')}.csv`, 'text/csv;charset=utf-8', csv([
+const fileName = (m: Month) => m.monthName.replace(/\s+/g, '_');
+export const backup = (months: Month[]) => saveFile(`Wallet_Backup_${dayKey()}.json`, 'application/json', JSON.stringify(months, null, 2));
+export const monthCsv = (m: Month) => saveCsv(`Wallet_${fileName(m)}.csv`, [
   ['Month', m.monthName], ['Salary', salaryOf(m)], ['Add-on', addonOf(m)], ['Bonus', bonusOf(m)], ['Total income', incomeOf(m)], ['Total spent', spentOf(m)],
   ['Lent out', lentOf(m)], ['Returned', returnedOf(m)], ['Balance', balanceOf(m)], [],
   ['Date', 'Category', 'Description', 'Amount'], ...m.expenses.map(expenseRow), [], LOAN_HEAD, ...(m.loans ?? []).map(loanRow),
-]));
-export const allCsv = (months: Month[]) => save(`Wallet_All_Months_${dayKey()}.csv`, 'text/csv;charset=utf-8', csv([
+]);
+export const allCsv = (months: Month[]) => saveCsv(`Wallet_All_Months_${dayKey()}.csv`, [
   ['Month', 'Salary', 'Add-on', 'Bonus', 'Income', 'Spent', 'Balance', 'Savings rate %'],
   ...months.map((m) => [m.monthName, salaryOf(m), addonOf(m), bonusOf(m), incomeOf(m), spentOf(m), balanceOf(m), Number(rateOf(m).toFixed(1))]),
   [], ['Month', 'Date', 'Category', 'Description', 'Amount'], ...months.flatMap((m) => m.expenses.map((e) => [m.monthName, ...expenseRow(e)])),
   [], ['Month', ...LOAN_HEAD], ...months.flatMap((m) => (m.loans ?? []).map((l) => [m.monthName, ...loanRow(l)])),
-]));
-
-const safe = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const taka = (n: number) => `৳${Math.round(n || 0).toLocaleString()}`;
-/** Opens the print window, where the statement can be saved as a PDF. */
-function print(title: string, facts: [string, string][], tables: { title: string; head: string[]; rows: string[][] }[]) {
-  const frame = document.createElement('iframe');
-  frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
-  document.body.append(frame);
-  const doc = frame.contentDocument!;
-  doc.open();
-  doc.write(`<!doctype html><meta charset="utf-8"><title>${safe(title)}</title><style>
-    @page{size:A4;margin:14mm}*{box-sizing:border-box;margin:0}body{color:#2a0716;font:12px/1.5 system-ui,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-    header{display:flex;justify-content:space-between;align-items:end;padding-bottom:14px;border-bottom:3px solid #b98a3e}h1{font-size:22px}h2{margin:26px 0 8px;font-size:14px}
-    dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}dl div{padding:10px 12px;border-radius:8px;background:#f5eef3}dt{color:#6d4658;font-size:10px}dd{font-size:15px;font-weight:700}
-    table{width:100%;border-collapse:collapse}th{color:#6d4658;font-size:10px;text-align:left}td,th{padding:7px 8px 7px 0;border-bottom:1px solid #e4d8e0}tr{break-inside:avoid}:is(td,th):last-child{padding-right:0;text-align:right}footer{margin-top:28px;color:#6d4658;font-size:10px}
-    </style><header><h1>${safe(title)}</h1><span>Rifat, personal wallet</span></header>
-    <dl>${facts.map(([k, v]) => `<div><dt>${safe(k)}</dt><dd>${safe(v)}</dd></div>`).join('')}</dl>
-    ${tables.map((t) => `<h2>${safe(t.title)}</h2>${t.rows.length ? `<table><tr>${t.head.map((h) => `<th>${safe(h)}</th>`).join('')}</tr>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${safe(c)}</td>`).join('')}</tr>`).join('')}</table>` : '<p>No records.</p>'}`).join('')}
-    <footer>Made on ${fullDate(new Date().toISOString())}</footer>`);
-  doc.close();
-  setTimeout(() => { frame.contentWindow!.focus(); frame.contentWindow!.print(); setTimeout(() => frame.remove(), 1000); }, 250);
-}
-export const monthPdf = (m: Month) => print(`Statement, ${m.monthName}`, [
-  ['Opening balance', taka(openingOf(m))], ['Income', taka(incomeOf(m))], ['Spent', taka(spentOf(m))], ['Balance', taka(balanceOf(m))],
-  ['Salary', taka(salaryOf(m))], ['Add-on', taka(addonOf(m))], ['Lent out', taka(lentOf(m))], ['Returned', taka(returnedOf(m))],
-], [
-  { title: 'Spending', head: ['Date', 'Category', 'Description', 'Amount'], rows: m.expenses.map((e) => [fullDate(e.date), e.category, e.description, taka(e.amount)]) },
-  { title: 'Money lent', head: ['Person', 'Given', 'Due', 'Status', 'Amount'], rows: (m.loans ?? []).map((l) => [l.personName, fullDate(l.date), fullDate(l.dueDate), l.status, taka(l.amount)]) },
 ]);
+
+const taka = (n: number) => `${n < 0 ? '-' : ''}৳${Math.abs(Math.round(n || 0)).toLocaleString()}`;
+const pdf = async (name: string, statement: Statement) => saveFile(name, 'application/pdf', await (await import('./pdf')).makePdf(statement));
+
+export const monthPdf = (m: Month) => pdf(`Wallet_${fileName(m)}.pdf`, {
+  title: m.monthName, intro: 'Statement of one month',
+  facts: [
+    ['Opening balance', taka(openingOf(m))], ['Income', taka(incomeOf(m))], ['Spent', taka(spentOf(m))], ['Balance', taka(balanceOf(m))],
+    ['Salary', taka(salaryOf(m))], ['Side work', taka(addonOf(m))], ['Bonus', taka(bonusOf(m))], ['Lent out', taka(lentOf(m))],
+  ],
+  tables: [
+    { title: 'Where the money went', head: ['Category', 'Share', 'Amount'], rows: byCategory(m.expenses).map((c) => [c.label, `${share(c.value, spentOf(m)).toFixed(1)}%`, taka(c.value)]) },
+    { title: 'Spending', head: ['Date', 'Category', 'Description', 'Amount'], rows: m.expenses.map((e) => [fullDate(e.date), e.category, e.description, taka(e.amount)]) },
+    ...(m.incomes?.length ? [{ title: 'Income', head: ['Date', 'Type', 'Description', 'Amount'], rows: m.incomes.map((e) => [fullDate(e.date), e.category, e.description, taka(e.amount)]) }] : []),
+    ...(m.loans?.length ? [{ title: 'Money lent', head: ['Person', 'Given', 'Due', 'Status', 'Amount'], rows: m.loans.map((l) => [l.personName, fullDate(l.date), fullDate(l.dueDate), l.status, taka(l.amount)]) }] : []),
+  ],
+});
 export function allPdf(months: Month[]) {
-  const t = totalsOf(months);
-  print('Statement, all months', [['Income', taka(t.income)], ['Spent', taka(t.spent)], ['Saved', taka(t.gross)], ['Savings rate', `${share(t.gross, t.income).toFixed(1)}%`]], [
-    { title: 'Month by month', head: ['Month', 'Salary', 'Add-on', 'Bonus', 'Income', 'Spent', 'Balance'], rows: months.map((m) => [m.monthName, ...[salaryOf(m), addonOf(m), bonusOf(m), incomeOf(m), spentOf(m), balanceOf(m)].map(taka)]) },
-  ]);
+  const t = totalsOf(months), span = months.length > 1 ? `${months[0].monthName} to ${months.at(-1)!.monthName}` : months[0]?.monthName ?? '';
+  return pdf(`Wallet_Statement_${dayKey()}.pdf`, {
+    title: 'Statement', intro: span,
+    facts: [['Income', taka(t.income)], ['Spent', taka(t.spent)], ['Saved', taka(t.gross)], ['Savings rate', `${share(t.gross, t.income).toFixed(1)}%`]],
+    bars: months.map((m) => ({ label: m.monthName.slice(0, 3), income: incomeOf(m), spent: spentOf(m) })),
+    tables: [
+      { title: months.length > 2 && months.some((m) => daysOf(m).current) ? 'Highest and lowest finished month' : 'Highest and lowest month', head: ['', 'Highest month', 'Highest', 'Lowest month', 'Lowest', 'Average'], rows: recordsOf(months).map((r) => [r.name, r.high.month.monthName, taka(r.high.value), r.low.month.monthName, taka(r.low.value), taka(r.average)]) },
+      { title: 'Month by month', head: ['Month', 'Salary', 'Side work', 'Bonus', 'Income', 'Spent', 'Saved', 'Balance'], rows: months.map((m) => [m.monthName, ...[salaryOf(m), addonOf(m), bonusOf(m), incomeOf(m), spentOf(m), savedOf(m), balanceOf(m)].map(taka)]) },
+      { title: 'Where the money went', head: ['Category', 'Share', 'Amount'], rows: byCategory(months.flatMap((m) => m.expenses)).map((c) => [c.label, `${share(c.value, t.spent).toFixed(1)}%`, taka(c.value)]) },
+    ],
+  });
 }

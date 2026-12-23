@@ -5,7 +5,7 @@ import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, CopyPlus, CornerDownLef
 import { api, useFeedback } from '../ui';
 import * as F from './forms';
 import * as L from './lib';
-import { Card, Empty, Facts, Note, Pill, Ring, RowTools, Table, useWallet } from './parts';
+import { Card, Empty, Facts, Note, Pill, Ring, RowTools, Table, useWallet, SaveButton } from './parts';
 
 const SORTS = { newest: 'Newest first', high: 'Highest first', low: 'Lowest first' };
 type Sort = keyof typeof SORTS;
@@ -89,8 +89,8 @@ export default function MonthTab({ onDeleted }: { onDeleted: (id: string) => voi
             <button type="button" className="a-btn main" onClick={() => F.expenseForm(w)}><Plus size={17} /> Spending</button>
             <button type="button" className="a-btn" onClick={() => F.incomeForm(w)}><Plus size={17} /> Income</button>
             <button type="button" className="a-icon" onClick={() => F.settingsForm(w)} aria-label="Edit month" title="Edit month"><Pencil size={17} /></button>
-            <button type="button" className="a-icon" onClick={() => L.monthPdf(m)} aria-label="Save as PDF" title="Save as PDF"><Download size={17} /></button>
-            <button type="button" className="a-icon" onClick={() => L.monthCsv(m)} aria-label="Save as CSV" title="Save as CSV"><FileText size={17} /></button>
+            <SaveButton className="a-icon" file={() => L.monthPdf(m)} aria-label="Download PDF" title="Download PDF"><Download size={17} /></SaveButton>
+            <SaveButton className="a-icon" file={() => L.monthCsv(m)} aria-label="Download CSV" title="Download CSV"><FileText size={17} /></SaveButton>
             <button type="button" className="a-icon" onClick={deleteMonth} aria-label="Delete month" title="Delete month"><Trash2 size={17} /></button>
           </div>
         </section>

@@ -1,8 +1,8 @@
 'use client';
 
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Info, type LucideIcon } from 'lucide-react';
-import { api } from '../ui';
+import { api, useFeedback } from '../ui';
 import type { Field, Values } from '../config';
 import { cap, type Loan, type Month, type Tone } from './lib';
 
@@ -46,6 +46,17 @@ export function useSend(toast: (m: string, t?: 'success' | 'error' | 'info') => 
     } finally { setBusy(''); }
   };
   return { busy, send };
+}
+
+/** Makes a file and downloads it. `file` returns the name of what was saved. */
+export function SaveButton({ file, className = 'a-btn', ...rest }: Omit<ComponentProps<'button'>, 'onClick'> & { file: () => string | Promise<string> }) {
+  const { toast } = useFeedback();
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try { toast(`Downloaded ${await file()}`, 'success'); } catch { toast('The file could not be made. Try again.', 'error'); } finally { setBusy(false); }
+  };
+  return <button type="button" {...rest} className={className} disabled={busy || rest.disabled} aria-busy={busy || undefined} onClick={run} />;
 }
 
 /* ---------- Building blocks ---------- */
@@ -149,7 +160,7 @@ export function Columns({ series, rows, money, onPick }: { series: Series[]; row
         {rows.map((r, i) => {
           const Tag = onPick ? 'button' : 'div';
           return (
-            <Tag key={r.label} {...(onPick ? { type: 'button', onClick: () => onPick(i) } : { tabIndex: 0 })} data-tone={r.tone || undefined}
+            <Tag key={r.title ?? r.label} {...(onPick ? { type: 'button', onClick: () => onPick(i) } : { tabIndex: 0 })} data-tone={r.tone || undefined}
               aria-label={`${r.title ?? r.label}: ${series.map((s, n) => `${s.name} ${money(r.values[n])}`).join(', ')}`}>
               <span className="w-bars">{r.values.map((v, n) => <i key={n} style={css({ '--h': `${(Math.max(0, v) / max) * 100}%`, '--c': series[n].color })} />)}</span>
               <small>{r.label}</small>
