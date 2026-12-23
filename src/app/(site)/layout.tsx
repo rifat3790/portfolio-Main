@@ -3,6 +3,7 @@ import { getSite } from '@/lib/site';
 import { ChatLauncher, MobileMenu, NewsletterForm, PageviewTracker, ThemeToggle } from './_ui/client';
 import { Go } from './_ui/bits';
 import Motion from './_ui/Motion';
+import Silk from './_ui/Silk';
 import Wide from './_ui/Wide';
 import './site.css';
 
@@ -37,6 +38,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main">{children}</main>
 
       <footer className="footer">
+        <Silk />
         <div className="wrap">
           <div className="footer-grid">
             <div className="footer-news">

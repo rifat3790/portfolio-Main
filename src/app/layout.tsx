@@ -5,13 +5,13 @@ import { getSite } from '@/lib/site';
 import './globals.css';
 
 const font = Instrument_Sans({ subsets: ['latin'], variable: '--font', display: 'swap' });
-// Anybody Black with only its width axis (lib/wide.ts knows its letter widths).
-const display = localFont({ src: '../fonts/anybody-black.woff2', weight: '900', variable: '--display', display: 'swap' });
+// Anybody Medium with only its width axis (lib/wide.ts knows its letter widths).
+const display = localFont({ src: '../fonts/anybody-medium.woff2', weight: '500', variable: '--display', display: 'swap' });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#32081b',
+  themeColor: '#2a0716',
 };
 
 export async function generateMetadata(): Promise<Metadata> {

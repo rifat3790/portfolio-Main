@@ -7,6 +7,7 @@ import { Barcode, Go } from './_ui/bits';
 import JsonLd from './_ui/JsonLd';
 import Pic from './_ui/Pic';
 import PostRow from './_ui/PostRow';
+import Silk from './_ui/Silk';
 import SkillBin, { type Pill } from './_ui/SkillBin';
 import Wide from './_ui/Wide';
 import WorkCard from './_ui/WorkCard';
@@ -23,6 +24,8 @@ const SERVICE_ICONS: Record<string, LucideIcon> = {
   cpu: Server, server: Server, shield: Shield, shoppingbag: ShoppingBag, shopify: ShoppingBag, gauge: Gauge, trendingup: Search,
 };
 
+const iconOf = (name: string) => SERVICE_ICONS[name.toLowerCase()] ?? Code;
+
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 /** Featured projects first, then the order set in the admin. */
@@ -32,6 +35,7 @@ function Hero({ site }: { site: Site }) {
   const s = site.settings;
   return (
     <section className="hero">
+      <Silk />
       {s.banner && <Pic asset={s.banner} alt="" sizes="100vw" eager className="hero-banner" />}
       <div className="wrap hero-in">
         <div className="hero-title">
@@ -40,7 +44,7 @@ function Hero({ site }: { site: Site }) {
         </div>
         {s.heroLine && <p className="hero-line">{s.heroLine}</p>}
         {s.portrait && (
-          <div className="hang" data-swing="9">
+          <div className="hang" data-swing="17">
             <figure className="tag" data-grab>
               <Pic asset={s.portrait} alt={`Portrait of ${s.name}`} sizes="300px" eager />
               <figcaption>
@@ -128,19 +132,17 @@ export default async function Home() {
       )}
 
       {services.length > 0 && (
-        <section id="services" className="wrap block">
-          <div className="head"><Wide text={c.servicesTitle} /><p className="lede">{c.servicesIntro}</p></div>
-          <ul className="boxes">
-            {services.map((v, i) => {
-              const Icon = SERVICE_ICONS[v.icon.toLowerCase()] ?? Code;
-              return (
-                <li key={v.id} data-in style={vars({ '--i': i % 4 })}>
-                  <span className="box-top" aria-hidden><i /><Icon size={60} strokeWidth={1.8} /><i /></span>
-                  <div className="box-face"><h3>{v.title}</h3><p>{v.description}</p></div>
-                </li>
-              );
-            })}
-          </ul>
+        <section id="services" className="dial" data-scene="step" data-steps={services.length} style={vars({ '--n': services.length, '--step': `${Math.min(45, 360 / services.length)}deg` })}>
+          <div className="dial-hold">
+            <div className="dial-face" aria-hidden><span className="dial-hub">{services.map((v, i) => { const Icon = iconOf(v.icon); return <Icon key={v.id} data-step={i} strokeWidth={1.1} />; })}</span></div>
+            <ol className="dial-names" aria-hidden>{services.map((v, i) => <li key={v.id} data-step={i} style={vars({ '--i': i })}>{v.title}</li>)}</ol>
+            <div className="dial-side">
+              <Wide text={c.servicesTitle} em={[5, 3.6]} />
+              <p className="lede dial-intro">{c.servicesIntro}</p>
+              <ul className="dial-list">{services.map((v, i) => <li key={v.id} data-step={i}><h3>{v.title}</h3><p>{v.description}</p></li>)}</ul>
+              <a href="#contact" className="btn btn-main"><Go>{c.hireLabel}</Go></a>
+            </div>
+          </div>
         </section>
       )}
 

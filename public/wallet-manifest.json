@@ -21,8 +21,8 @@
     }
   ],
   "start_url": "/wallet",
-  "background_color": "#1d0410",
-  "theme_color": "#32081b",
+  "background_color": "#16040c",
+  "theme_color": "#2a0716",
   "display": "standalone",
   "orientation": "portrait"
 }

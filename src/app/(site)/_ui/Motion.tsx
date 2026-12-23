@@ -8,6 +8,7 @@ import type Lenis from 'lenis';
  * One loop drives all scroll motion. It only writes a few CSS variables; site.css decides what they do.
  *   data-in     gets the class "in" when it first enters the screen
  *   data-scene  gets --p from 0 to 1 ("pin": while its sticky child is held, "enter": while it comes into view)
+ *               ("step": the same as "pin", but it clicks from one [data-step] child to the next and sets --k)
  *   data-swing  gets --a, the angle of a pendulum pushed by scrolling, by a sideways swipe or by dragging
  *   data-tape   runs faster while the page scrolls
  *   .live       letters that grow wider near the pointer
@@ -56,12 +57,27 @@ export default function Motion() {
       // Read everything first, then write, so the browser lays the page out only once.
       const reads = [...scenes].map(([el, old]) => {
         const r = el.getBoundingClientRect();
-        const p = el.dataset.scene === 'pin' ? clamp(-r.top / Math.max(1, r.height - vh)) : clamp((vh * 0.92 - r.top) / Math.min(r.height, vh * 0.8));
+        const p = el.dataset.scene !== 'enter' ? clamp(-r.top / Math.max(1, r.height - vh)) : clamp((vh * 0.92 - r.top) / Math.min(r.height, vh * 0.8));
         return { el, p, old };
       });
+      // How far each tag on the rail is from the middle of the screen, from -1 to 1.
+      const depths = [...swings.keys()].filter((el) => el.classList.contains('rail-track')).flatMap((el) => [...el.querySelectorAll<HTMLElement>('.hanger')]
+        .map((h) => ({ h, d: clamp((h.offsetLeft + h.offsetWidth / 2 + (innerWidth > 900 ? el.getBoundingClientRect().left : -el.scrollLeft) - innerWidth / 2) / innerWidth, -1, 1) })));
       const boxes = pointer.on ? [...words.values()].map((w) => w.el.getBoundingClientRect()) : [];
 
-      for (const { el, p, old } of reads) if (Math.abs(p - old) > 0.0004) { el.style.setProperty('--p', p.toFixed(4)); scenes.set(el, p); }
+      for (const { el, p, old } of reads) {
+        if (Math.abs(p - old) <= 0.0004) continue;
+        scenes.set(el, p);
+        el.style.setProperty('--p', p.toFixed(4));
+        const steps = Number(el.dataset.steps);
+        if (!steps) continue;
+        const k = Math.min(steps - 1, Math.floor(p * steps));
+        if (el.style.getPropertyValue('--k') === String(k)) continue;
+        el.style.setProperty('--k', String(k));
+        el.querySelectorAll<HTMLElement>('[data-step]').forEach((c) => c.toggleAttribute('data-on', Number(c.dataset.step) === k));
+      }
+
+      for (const { h, d } of depths) h.style.setProperty('--d', d.toFixed(3));
 
       for (const s of swings.values()) {
         if (!s.held) {
