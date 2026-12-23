@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { formatDate } from '@/lib/format';
 import { LoadState, PanelHead, useLoad } from '../ui';
 
@@ -7,6 +8,22 @@ interface Overview {
   projects: number; posts: number; subscribers: number; unreadMessages: number; unreadChats: number;
   messages: { _id: string; name: string; subject: string; createdAt: string; read: boolean }[];
   traffic: { date: string; views: number; visitors: number }[];
+}
+
+function Count({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, start = performance.now();
+    const step = (now: number) => {
+      const p = calm ? 1 : Math.min(1, (now - start) / 900);
+      setN(Math.round(to * (1 - (1 - p) ** 4)));
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [to]);
+  return <>{n}</>;
 }
 
 export default function OverviewPanel() {
@@ -24,7 +41,7 @@ export default function OverviewPanel() {
   return (
     <>
       <PanelHead title="Overview" intro="What needs your attention, and how the site is doing." />
-      <div className="a-tiles">{tiles.map((t) => <a key={t.label} href={t.href} className={t.hot ? 'hot' : ''}><strong>{t.value}</strong><span>{t.label}</span></a>)}</div>
+      <div className="a-tiles">{tiles.map((t) => <a key={t.label} href={t.href} className={t.hot ? 'hot' : ''}><strong><Count to={t.value} /></strong><span>{t.label}</span></a>)}</div>
       <div className="a-split">
         <section className="a-card">
           <h2>Page views, last 14 days</h2>

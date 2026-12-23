@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Geologica } from 'next/font/google';
+import { Instrument_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { getSite } from '@/lib/site';
 import './globals.css';
 
-const font = Geologica({ subsets: ['latin'], axes: ['SHRP'], variable: '--font', display: 'swap' });
+const font = Instrument_Sans({ subsets: ['latin'], variable: '--font', display: 'swap' });
+// Anybody Black with only its width axis (lib/wide.ts knows its letter widths).
+const display = localFont({ src: '../fonts/anybody-black.woff2', weight: '900', variable: '--display', display: 'swap' });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f6f8fc' }, { color: '#0a101d' }],
+  themeColor: '#32081b',
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,13 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Runs before the first paint, so the page never flashes in the wrong theme.
-const themeScript = `try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
+// Runs before the first paint: the saved theme, whether to animate, and the opening shutter (once per visit).
+const startScript = `(function(d){d.theme='light';try{if(localStorage.getItem('mode')==='dark')d.theme='dark';if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.motion='';if(location.pathname==='/'&&!sessionStorage.getItem('open')){d.intro='';sessionStorage.setItem('open','1')}}}catch(e){}})(document.documentElement.dataset)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={font.variable} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+    <html lang="en" className={`${font.variable} ${display.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: startScript }} /></head>
       <body>{children}</body>
     </html>
   );

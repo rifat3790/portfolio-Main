@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ViewTransition } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Code } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Code } from 'lucide-react';
 import { getSite } from '@/lib/site';
 import { JsonLdScript } from '../../_ui/JsonLd';
 import Pic from '../../_ui/Pic';
+import { Go } from '../../_ui/bits';
+import Wide from '../../_ui/Wide';
 import { CopyButton } from '../../_ui/client';
 
 export const revalidate = 3600;
@@ -44,11 +46,11 @@ export default async function ProjectPage({ params }: Props) {
       <JsonLdScript data={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: p.description, url: `${siteUrl}/work/${p.slug}`, creator: { '@type': 'Person', name: settings.name, url: siteUrl }, keywords: p.tech.join(', ') }} />
       <Link href="/work" className="back"><ArrowLeft size={18} aria-hidden /> All projects</Link>
       <header>
-        <h1>{p.title}</h1>
+        <Wide as="h1" text={p.title} lines={[2, 3]} em={[4.4, 2.8]} live />
         <div>
           <p className="lede">{p.description}</p>
           <div className="actions">
-            {p.liveLink && <a href={p.liveLink} target="_blank" rel="noopener noreferrer" className="btn btn-main">Visit site <ArrowUpRight size={18} aria-hidden /></a>}
+            {p.liveLink && <a href={p.liveLink} target="_blank" rel="noopener noreferrer" className="btn btn-main"><Go>Visit site</Go></a>}
             {p.githubLink && <a href={p.githubLink} target="_blank" rel="noopener noreferrer" className="btn btn-quiet"><Code size={17} aria-hidden /> Source code</a>}
             {p.password && <CopyButton value={p.password} done="Password copied">Store password: {p.password}</CopyButton>}
           </div>
@@ -57,7 +59,7 @@ export default async function ProjectPage({ params }: Props) {
       {p.image && (
         <div className="project-shot" style={{ '--tint': p.image.tint } as React.CSSProperties}>
           <ViewTransition name={`work-${p.id}`} share="morph">
-            <Pic asset={p.image} alt={`${p.title} shown on desktop, tablet and phone`} sizes="(max-width: 1100px) 92vw, 1000px" eager priority="high" />
+            <Pic asset={p.image} alt={`${p.title} shown on desktop, tablet and phone`} sizes="(max-width: 1100px) 92vw, 1000px" eager priority="low" />
           </ViewTransition>
         </div>
       )}
@@ -74,7 +76,8 @@ export default async function ProjectPage({ params }: Props) {
       {p.shots.length > 0 && <div className="shots">{p.shots.map((a, i) => <Pic key={a.base} asset={a} alt={`${p.title} screenshot ${i + 1}`} sizes="(max-width: 760px) 92vw, 620px" />)}</div>}
       {next.id !== p.id && (
         <Link href={`/work/${next.slug}`} className="next">
-          <span>Next project</span><strong>{next.title}</strong><ArrowRight size={32} aria-hidden />
+          <span>Next project <ArrowRight size={22} aria-hidden /></span>
+          <Wide as="p" text={next.title} lines={[2, 3]} em={[5, 3]} live />
         </Link>
       )}
     </article>

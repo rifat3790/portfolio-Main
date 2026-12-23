@@ -51,7 +51,7 @@ export default async function PostPage({ params }: Props) {
       </header>
       {post.image && (
         <ViewTransition name={`post-${post.id}`} share="morph">
-          <Pic asset={post.image} alt="" sizes="(max-width: 1100px) 92vw, 1000px" eager priority="high" className="article-img" />
+          <Pic asset={post.image} alt="" sizes="(max-width: 1100px) 92vw, 1000px" eager priority="low" className="article-img" />
         </ViewTransition>
       )}
       <div className="article-body">

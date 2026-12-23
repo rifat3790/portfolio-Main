@@ -1,0 +1,195 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
+import type Lenis from 'lenis';
+
+/**
+ * One loop drives all scroll motion. It only writes a few CSS variables; site.css decides what they do.
+ *   data-in     gets the class "in" when it first enters the screen
+ *   data-scene  gets --p from 0 to 1 ("pin": while its sticky child is held, "enter": while it comes into view)
+ *   data-swing  gets --a, the angle of a pendulum pushed by scrolling, by a sideways swipe or by dragging
+ *   data-tape   runs faster while the page scrolls
+ *   .live       letters that grow wider near the pointer
+ * Nothing runs for visitors who prefer reduced motion: the page is complete without it.
+ */
+interface Pendulum { el: HTMLElement; angle: number; speed: number; held: boolean }
+interface Letters { el: HTMLElement; size: [number, number][]; base: number; now: number[]; items: HTMLElement[] }
+
+const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
+
+export default function Motion() {
+  const path = usePathname();
+
+  // Smooth wheel scrolling: loaded after the page is ready, and never on touch screens.
+  useEffect(() => {
+    if (!('motion' in document.documentElement.dataset) || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    let lenis: Lenis | undefined, gone = false;
+    const timer = setTimeout(() => import('lenis').then(({ default: L }) => {
+      if (!gone) lenis = new L({ autoRaf: true, lerp: 0.13, anchors: true });
+    }), 600);
+    return () => { gone = true; clearTimeout(timer); lenis?.destroy(); };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const main = document.querySelector('.site');
+    if (!main || !('motion' in root.dataset)) return;
+
+    const scenes = new Map<HTMLElement, number>();
+    const swings = new Map<Element, Pendulum>();
+    const words = new Map<Element, Letters>();
+    const tapes = new Set<Element>();
+    const seen = new WeakSet<Element>();
+    let frame = 0, lastY = scrollY, push = 0, turnY = scrollY;
+    const pointer = { x: 0, y: 0, on: false };
+
+    const wake = () => { frame ||= requestAnimationFrame(tick); };
+
+    const tick = () => {
+      frame = 0;
+      let busy = false;
+      const vh = innerHeight;
+      push += (clamp(scrollY - lastY, -90, 90) - push) * 0.3;
+      lastY = scrollY;
+
+      // Read everything first, then write, so the browser lays the page out only once.
+      const reads = [...scenes].map(([el, old]) => {
+        const r = el.getBoundingClientRect();
+        const p = el.dataset.scene === 'pin' ? clamp(-r.top / Math.max(1, r.height - vh)) : clamp((vh * 0.92 - r.top) / Math.min(r.height, vh * 0.8));
+        return { el, p, old };
+      });
+      const boxes = pointer.on ? [...words.values()].map((w) => w.el.getBoundingClientRect()) : [];
+
+      for (const { el, p, old } of reads) if (Math.abs(p - old) > 0.0004) { el.style.setProperty('--p', p.toFixed(4)); scenes.set(el, p); }
+
+      for (const s of swings.values()) {
+        if (!s.held) {
+          s.speed += push * 0.012 - s.angle * 0.02;
+          s.speed *= 0.955;
+          s.angle = clamp(s.angle + s.speed, -38, 38);
+        }
+        if (Math.abs(s.angle) + Math.abs(s.speed) > 0.02) busy = true;
+        s.el.style.setProperty('--a', `${s.angle.toFixed(2)}deg`);
+      }
+
+      if (Math.abs(push) > 0.1) busy = true;
+      for (const t of tapes) for (const a of t.getAnimations({ subtree: true })) a.playbackRate = 1 + Math.min(7, Math.abs(push) * 0.22);
+
+      [...words.values()].forEach((w, n) => {
+        const box = boxes[n];
+        const near = box && pointer.y > box.top - 120 && pointer.y < box.bottom + 120;
+        const em = parseFloat(getComputedStyle(w.el).fontSize);
+        let x = 0;
+        const wish = w.size.map(([lo, hi], i) => {
+          const wide = ((lo + w.now[i] * (hi - lo)) / 1000) * em;
+          const away = near ? (pointer.x - box.left - x - wide / 2) / (box.width * 0.16) : 9;
+          x += wide;
+          return 0.75 * Math.exp(-away * away);
+        });
+        // What some letters gain, the others give back, so the line keeps its length.
+        const range = w.size.reduce((sum, [lo, hi]) => sum + hi - lo, 0);
+        const give = w.size.reduce((sum, [lo, hi], i) => sum + wish[i] * (hi - lo), 0) / range;
+        let moved = false;
+        w.now = w.now.map((t, i) => {
+          const step = (clamp(w.base + wish[i] - give) - t) * 0.16;
+          if (Math.abs(step) > 0.0008) moved = true;
+          return t + step;
+        });
+        if (!moved) return;
+        busy = true;
+        let at = 0;
+        w.items.forEach((item, i) => {
+          item.style.transform = `translateX(${at.toFixed(3)}em)`;
+          item.style.fontVariationSettings = `'wdth' ${(50 + w.now[i] * 100).toFixed(1)}`;
+          at += (w.size[i][0] + w.now[i] * (w.size[i][1] - w.size[i][0])) / 1000;
+        });
+      });
+      if (busy) wake();
+    };
+
+    const reveal = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      reveal.unobserve(e.target);
+    }), { rootMargin: '0px 0px -10% 0px' });
+
+    const active = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting: on } of entries) {
+        const el = target as HTMLElement;
+        if (el.dataset.scene) { if (on) scenes.set(el, -1); else scenes.delete(el); }
+        if ('swing' in el.dataset) { if (on) swings.set(el, swings.get(el) ?? { el, angle: Number(el.dataset.swing) || 0, speed: 0, held: false }); else swings.delete(el); }
+        if ('tape' in el.dataset) { if (on) tapes.add(el); else tapes.delete(el); el.toggleAttribute('data-off', !on); }
+        if (el.classList.contains('live')) {
+          if (!on) words.delete(el);
+          else if (!words.has(el)) {
+            const base = Number(el.dataset.t);
+            const size = el.dataset.l!.split(' ').map((l) => l.split(',').map(Number) as [number, number]);
+            words.set(el, { el, base, size, now: size.map(() => base), items: [...el.children] as HTMLElement[] });
+          }
+        }
+      }
+      wake();
+    }, { rootMargin: '15%' });
+
+    const scan = () => main.querySelectorAll('[data-in], [data-scene], [data-swing], [data-tape], .live').forEach((el) => {
+      if (seen.has(el)) return;
+      seen.add(el);
+      if (el.matches('[data-in]')) reveal.observe(el);
+      if (el.matches('[data-scene], [data-swing], [data-tape], .live')) active.observe(el);
+    });
+
+    // Dragging a pendulum: it follows the hand and is let go with its speed.
+    const grab = (e: PointerEvent) => {
+      const s = e.pointerType === 'mouse' && e.button === 0 && swings.get((e.target as Element).closest('[data-grab]')?.closest('[data-swing]') as Element);
+      if (!s) return;
+      e.preventDefault();
+      s.held = true;
+      const from = e.clientX, start = s.angle;
+      const move = (m: PointerEvent) => { const next = clamp(start - (m.clientX - from) * 0.11, -38, 38); s.speed = (next - s.angle) * 0.5; s.angle = next; wake(); };
+      const drop = () => { s.held = false; removeEventListener('pointermove', move); wake(); };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', drop, { once: true });
+      addEventListener('pointercancel', drop, { once: true });
+    };
+
+    // Tab key: bring the focused project on the held rail into view by scrolling the page.
+    const onFocus = (e: FocusEvent) => {
+      const item = (e.target as Element).closest<HTMLElement>('.rail-track > *');
+      const rail = item?.closest<HTMLElement>('.rail');
+      if (!item || !rail || innerWidth <= 900 || !(e.target as Element).matches(':focus-visible')) return;
+      const p = clamp((item.offsetLeft - (innerWidth - item.offsetWidth) / 2) / (item.parentElement!.offsetWidth - innerWidth));
+      scrollTo({ top: rail.getBoundingClientRect().top + scrollY + p * (rail.offsetHeight - innerHeight), behavior: 'instant' });
+    };
+
+    const lefts = new WeakMap<Element, number>();
+    const onScroll = (e: Event) => {
+      const t = e.target;
+      if (t instanceof Element) { push += clamp(t.scrollLeft - (lefts.get(t) ?? t.scrollLeft), -40, 40) * 0.5; lefts.set(t, t.scrollLeft); }
+      else if (Math.abs(scrollY - turnY) > 12) { root.toggleAttribute('data-down', scrollY > turnY && scrollY > 300); turnY = scrollY; }
+      wake();
+    };
+    const onPointer = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; if (words.size) wake(); };
+
+    scan();
+    const grown = new MutationObserver(scan);
+    grown.observe(main, { childList: true, subtree: true });
+    addEventListener('scroll', onScroll, { passive: true, capture: true });
+    addEventListener('resize', wake, { passive: true });
+    addEventListener('pointermove', onPointer, { passive: true });
+    addEventListener('pointerdown', grab);
+    addEventListener('focusin', onFocus);
+    return () => {
+      cancelAnimationFrame(frame);
+      root.removeAttribute('data-down');
+      reveal.disconnect(); active.disconnect(); grown.disconnect();
+      removeEventListener('scroll', onScroll, { capture: true });
+      removeEventListener('resize', wake);
+      removeEventListener('pointermove', onPointer);
+      removeEventListener('pointerdown', grab);
+      removeEventListener('focusin', onFocus);
+    };
+  }, [path]);
+
+  return null;
+}

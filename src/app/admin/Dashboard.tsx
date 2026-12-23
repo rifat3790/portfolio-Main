@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ExternalLink, LogOut, Menu, X } from 'lucide-react';
 import { NAV, RESOURCES, SETTINGS } from './config';
 import { FeedbackProvider, LoadState, useFeedback } from './ui';
@@ -29,7 +29,7 @@ function Panel({ id, active }: { id: string; active: boolean }) {
     case 'messages': return <MessagesPanel />;
     case 'newsletter': return <NewsletterPanel />;
     case 'analytics': return <AnalyticsPanel />;
-    case 'wallet': return <WalletManager showToast={toast} />;
+    case 'wallet': return <div className="a-dark"><WalletManager showToast={toast} /></div>;
     default: return <OverviewPanel />;
   }
 }
@@ -43,6 +43,15 @@ function Shell() {
   if (!visited.includes(tab)) setVisited([...visited, tab]);
 
   useEffect(() => { document.querySelector('.a-main')?.scrollTo(0, 0); }, [tab]);
+  // The marker slides to the open tab.
+  const marker = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const link = document.querySelector<HTMLElement>('.a-side a[aria-current]');
+    if (!link || !marker.current) return;
+    marker.current.style.translate = `0 ${link.offsetTop}px`;
+    marker.current.style.height = `${link.offsetHeight}px`;
+    link.scrollIntoView({ block: 'nearest' });
+  }, [tab]);
 
   const logout = async () => {
     const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
@@ -60,6 +69,7 @@ function Shell() {
       <aside className={`a-side${menu ? ' open' : ''}`}>
         <div className="a-brand">Rifat <span>Admin</span></div>
         <nav aria-label="Admin">
+          <i ref={marker} className="a-here" aria-hidden />
           {NAV.map((g) => (
             <div key={g.title}>
               <h2>{g.title}</h2>

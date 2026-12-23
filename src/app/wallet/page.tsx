@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 
 export default async function WalletPage() {
   const token = (await cookies()).get('admin_token')?.value;
-  return <div className="admin"><WalletApp unlocked={!!token && !!verifyToken(token)?.isAdmin} /></div>;
+  return <div className="admin a-dark w-page"><WalletApp unlocked={!!token && !!verifyToken(token)?.isAdmin} /></div>;
 }

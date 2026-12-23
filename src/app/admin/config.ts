@@ -147,7 +147,7 @@ export const SETTINGS: Record<string, SettingsPage> = {
         { name: 'heroTitle', label: 'Headline', required: true, half: true },
         { name: 'heroTitleCursive', label: 'Second line', half: true },
         { name: 'heroSubtitle', label: 'Introduction', type: 'textarea', rows: 3 },
-        { name: 'typewriterRoles', label: 'Rotating roles', hint: 'Shown under the portrait. Separate with commas.' },
+        { name: 'typewriterRoles', label: 'Roles', hint: 'The first three are the stickers on the headline. Separate with commas.' },
         { name: 'heroShowFreelanceBadge', label: 'Show availability', type: 'checkbox', half: true },
         { name: 'heroFreelanceText', label: 'Availability text', half: true },
       ] },

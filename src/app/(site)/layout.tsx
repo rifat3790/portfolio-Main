@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { getSite } from '@/lib/site';
 import { ChatLauncher, MobileMenu, NewsletterForm, PageviewTracker, ThemeToggle } from './_ui/client';
+import { Go } from './_ui/bits';
+import Motion from './_ui/Motion';
+import Wide from './_ui/Wide';
 import './site.css';
 
 /** "#projects" style links from the admin also have to work on inner pages. */
@@ -19,17 +22,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <div className="site" id="top">
       <a href="#main" className="skip">Skip to content</a>
+      <div className="shutter" aria-hidden><span>{s.brand}</span></div>
       <header className="nav">
-        <div className="wrap nav-row">
-          <Link href="/" className="brand">{s.brand}<span>{s.role}</span></Link>
-          <nav aria-label="Main">{links.map((l) => <Link key={l.url + l.label} href={l.url}>{l.label}</Link>)}</nav>
-          <ThemeToggle />
-          <Link href="/#contact" className="btn btn-main nav-cta">{content.sections.hireLabel}</Link>
-          <MobileMenu links={[...links, { label: content.sections.hireLabel, url: '/#contact' }]}>
-            {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
-            {socialLinks}
-          </MobileMenu>
-        </div>
+        <Link href="/" className="brand">{s.brand}</Link>
+        <nav aria-label="Main">{links.map((l) => <Link key={l.url + l.label} href={l.url} data-text={l.label}><span>{l.label}</span></Link>)}</nav>
+        <ThemeToggle />
+        <Link href="/#contact" className="btn btn-sun nav-cta"><Go>{content.sections.hireLabel}</Go></Link>
+        <MobileMenu links={[...links, { label: content.sections.hireLabel, url: '/#contact' }]}>
+          {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
+          {socialLinks}
+        </MobileMenu>
       </header>
 
       <main id="main">{children}</main>
@@ -58,6 +60,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               {s.location && <p>{s.location}</p>}
             </div>
           </div>
+          <Wide as="p" text={s.name.replace(/^Md\.?\s+/i, '')} lines={[1, 2]} em={[4, 2.4]} live className="footer-name" />
           <div className="footer-end">
             <p>{s.footer}</p>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the admin has its own styles, so load it fresh */}
@@ -69,6 +72,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
       <ChatLauncher whatsapp={s.whatsapp} phone={s.phone} />
       <PageviewTracker />
+      <Motion />
     </div>
   );
 }

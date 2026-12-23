@@ -3,8 +3,9 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode, useLayoutEffect } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect, type CSSProperties, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { ArrowRight, Check, Copy, LoaderCircle, Menu, MessageCircle, Moon, Sun, X } from 'lucide-react';
+import { Go } from './bits';
 
 /* ---------- Visitor analytics ---------- */
 
@@ -24,7 +25,7 @@ export function PageviewTracker() {
     const timer = setTimeout(() => {
       track({ action: 'pageview', pageUrl: pathname });
       if (pathname.startsWith('/work/')) {
-        const title = document.querySelector('h1')?.textContent ?? pathname;
+        const title = document.querySelector('h1 .sr')?.textContent ?? pathname;
         track({ action: 'click_project', pageUrl: pathname, metadata: { title } });
       }
     }, 1500);
@@ -39,18 +40,21 @@ export function ThemeToggle() {
   // Error pages are drawn in the browser without the script in the head, so set the theme here too.
   useLayoutEffect(() => {
     const root = document.documentElement;
-    try { root.dataset.theme ??= localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch {}
+    try { root.dataset.theme ??= localStorage.getItem('mode') === 'dark' ? 'dark' : 'light'; } catch {}
   }, []);
-  const toggle = () => {
+  const toggle = (e: MouseEvent<HTMLButtonElement>) => {
     const root = document.documentElement;
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     const apply = () => {
       root.dataset.theme = next;
-      try { localStorage.setItem('theme', next); } catch {}
+      try { localStorage.setItem('mode', next); } catch {}
     };
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(apply);
-    else apply();
+    if (!document.startViewTransition || !('motion' in root.dataset)) return apply();
+    // The new colours spread out from the button.
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    root.style.setProperty('--from', `${left + width / 2}px ${top + height / 2}px`);
+    root.dataset.spread = '';
+    document.startViewTransition(apply).finished.finally(() => { delete root.dataset.spread; });
   };
   return (
     <button type="button" className="icon-btn" onClick={toggle} aria-label="Switch between light and dark theme">
@@ -73,36 +77,12 @@ export function MobileMenu({ links, children }: { links: { label: string; url: s
           <X size={20} aria-hidden />
         </button>
         <nav onClick={(e) => (e.target as HTMLElement).closest('a') && close()}>
-          {links.map((l) => <Link key={l.url + l.label} href={l.url}>{l.label}</Link>)}
+          {links.map((l, i) => <Link key={l.url + l.label} href={l.url} style={{ '--i': i } as CSSProperties}>{l.label}</Link>)}
           <div className="menu-foot">{children}</div>
         </nav>
       </dialog>
     </>
   );
-}
-
-/* ---------- Hero: the wall leans towards the pointer ---------- */
-
-export function TiltStage({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
-    let frame = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        el.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
-        el.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
-      });
-    };
-    addEventListener('pointermove', move, { passive: true });
-    // The wall stops moving while it is off screen.
-    const seen = new IntersectionObserver(([entry]) => el.toggleAttribute('data-paused', !entry.isIntersecting));
-    seen.observe(el);
-    return () => { removeEventListener('pointermove', move); seen.disconnect(); cancelAnimationFrame(frame); };
-  }, []);
-  return <div ref={ref} className="stage">{children}</div>;
 }
 
 /* ---------- Work page: category filter ---------- */
@@ -181,8 +161,9 @@ export function ContactForm({ email }: { email: string }) {
       <label className="wide">Subject<input name="subject" required maxLength={200} /></label>
       <label className="wide">Message<textarea name="message" rows={5} required maxLength={5000} /></label>
       <button className="btn btn-main wide" disabled={status === 'sending'}>
-        {status === 'sending' ? <>Sending <LoaderCircle size={18} className="spin" aria-hidden /></> : <>Send message <ArrowRight size={18} aria-hidden /></>}
+        <Go icon={status === 'sending' ? <LoaderCircle size={18} className="spin" /> : <ArrowRight size={18} />}>{status === 'sending' ? 'Sending' : 'Send message'}</Go>
       </button>
+      {status === 'done' && <span className="stamp" aria-hidden>Sent</span>}
       <p className="form-note wide" role="status">
         {status === 'done' && 'Message sent. I will get back to you by email.'}
         {status === 'failed' && <>The message could not be sent. {email && <>Please write to <a href={`mailto:${email}`}>{email}</a> instead.</>}</>}

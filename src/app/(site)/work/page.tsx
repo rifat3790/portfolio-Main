@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getSite } from '@/lib/site';
+import Wide from '../_ui/Wide';
 import WorkCard from '../_ui/WorkCard';
 import { WorkFilter } from '../_ui/client';
 
@@ -16,7 +17,7 @@ export default async function WorkPage() {
   const categories = names.map((name) => ({ name, count: projects.filter((p) => p.category === name).length })).filter((c) => c.count > 0);
   return (
     <section className="wrap page">
-      <div className="head"><h1>{content.sections.workTitle}</h1><p>{content.sections.workIntro}</p></div>
+      <div className="head"><Wide as="h1" text={content.sections.workTitle} em={[4.6, 3]} live /><p className="lede">{content.sections.workIntro}</p></div>
       <WorkFilter categories={categories}>
         <div className="work-all" style={{ '--cols': settings.perRow } as React.CSSProperties}>
           {projects.map((p) => (

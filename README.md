@@ -150,7 +150,11 @@ Visit `http://localhost:3000` for the main portfolio, or `http://localhost:3000/
 
 ## 🎨 Design
 
-Colours and type are CSS variables at the top of `src/app/(site)/site.css` (public site) and `src/app/admin/admin.css` (admin and wallet). Every primary button uses `--accent`.
+The site is a small shop: projects hang on a rail, services come in boxes, the process is a receipt and the contact form is a parcel label. Colours are CSS variables at the top of `src/app/(site)/site.css` (public site) and `src/app/admin/admin.css` (admin and wallet).
+
+- **Headlines** are set in Anybody (`src/fonts`, Open Font License). `src/lib/wide.ts` changes the letter width so every line fills its column, and does so on the server, so nothing moves while the page loads.
+- **Motion** is one loop in `src/app/(site)/_ui/Motion.tsx`. It writes a few CSS variables (scroll progress, swing angle) and the CSS does the rest. Visitors who prefer reduced motion get the finished page without it.
+- **Loaded only when needed:** Lenis (smooth wheel scrolling, desktop) and Matter.js (the skills box).
 
 ## ☁️ Deploying on Vercel
 
