@@ -26,6 +26,8 @@ const SERVICE_ICONS: Record<string, LucideIcon> = {
 
 const iconOf = (name: string) => SERVICE_ICONS[name.toLowerCase()] ?? Code;
 
+const PHOTO = '(max-width: 900px) 76vw, 460px';
+
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 /** Featured projects first, then the order set in the admin. */
@@ -172,8 +174,14 @@ export default async function Home() {
             <div className="wrap room-in">
               {s.photo && (
                 <div className="stage">
-                  <i className="curtain" aria-hidden /><i className="curtain right" aria-hidden />
-                  <figure className="mirror" data-tilt><div><Pic asset={s.photo} alt={s.name} sizes="(max-width: 900px) 76vw, 460px" /></div></figure>
+                  <figure className="mirror" data-tilt>
+                    {Array.from({ length: 7 }, (_, i) => (
+                      <span key={i} className="slice" aria-hidden style={vars({ '--i': i, '--o': i - 3, '--far': Math.abs(i - 3), '--up': i % 2 ? 1 : -1 })}>
+                        <span className="frame"><Pic asset={s.photo!} alt="" sizes={PHOTO} /></span>
+                      </span>
+                    ))}
+                    <div className="frame"><Pic asset={s.photo} alt={s.name} sizes={PHOTO} /></div>
+                  </figure>
                 </div>
               )}
               <div className="room-side">
