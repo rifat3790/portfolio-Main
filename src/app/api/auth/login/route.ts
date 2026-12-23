@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { signToken } from '@/lib/auth';
+import { sameSecret, signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 
 export async function POST(req: NextRequest) {
@@ -15,9 +15,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (email !== adminEmail || password !== adminPassword) {
+    // The wallet app asks for the password only and sends no email.
+    const emailOk = email === undefined || sameSecret(String(email).trim().toLowerCase(), adminEmail.toLowerCase());
+    if (!sameSecret(String(password ?? ''), adminPassword) || !emailOk) {
       return NextResponse.json(
-        { error: 'Incorrect email or password' },
+        { error: 'The email or password is wrong.' },
         { status: 401 }
       );
     }

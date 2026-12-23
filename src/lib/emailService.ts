@@ -237,6 +237,9 @@ export const sendWalletTransactionAlert = async (data: {
   }
 };
 
+/** Visitor input is placed in HTML emails, so it must not be able to add markup. */
+const escapeHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 // 3. Real-Time Alert for Live Chat Message from Visitor
 export const sendLiveChatNotificationEmail = async (data: {
   sessionId: string;
@@ -252,11 +255,11 @@ export const sendLiveChatNotificationEmail = async (data: {
         <div style="font-size:12px; font-weight:800; color:#3b82f6; text-transform:uppercase; letter-spacing:1px;">💬 Portfolio Live Chat Alert</div>
         <h2 style="margin:6px 0 16px; font-size:20px; color:#ffffff;">New Live Chat Message</h2>
         <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:16px; margin-bottom:16px;">
-          <p style="margin:0 0 8px; font-size:13px; color:#94a3b8;"><strong>Visitor Name:</strong> ${senderName}</p>
-          <p style="margin:0 0 8px; font-size:13px; color:#94a3b8;"><strong>Visitor Email:</strong> ${senderEmail}</p>
-          <p style="margin:0 0 12px; font-size:13px; color:#94a3b8;"><strong>Session ID:</strong> ${sessionId}</p>
+          <p style="margin:0 0 8px; font-size:13px; color:#94a3b8;"><strong>Visitor Name:</strong> ${escapeHtml(senderName)}</p>
+          <p style="margin:0 0 8px; font-size:13px; color:#94a3b8;"><strong>Visitor Email:</strong> ${escapeHtml(senderEmail)}</p>
+          <p style="margin:0 0 12px; font-size:13px; color:#94a3b8;"><strong>Session ID:</strong> ${escapeHtml(sessionId)}</p>
           <div style="background:#0f172a; border-left:4px solid #3b82f6; padding:12px; border-radius:6px; font-size:14px; color:#f1f5f9; line-height:1.5;">
-            "${messageText}"
+            "${escapeHtml(messageText)}"
           </div>
         </div>
         <div style="font-size:11px; color:#64748b; text-align:center;">Delivered via Email & Telegram Push.</div>
@@ -299,11 +302,11 @@ export const sendContactFormNotificationEmail = async (data: {
         <div style="font-size:12px; font-weight:800; color:#10b981; text-transform:uppercase; letter-spacing:1px;">📬 Portfolio Contact Form Alert</div>
         <h2 style="margin:6px 0 16px; font-size:20px; color:#ffffff;">New Inquiry Received</h2>
         <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:16px; margin-bottom:16px;">
-          <p style="margin:0 0 6px; font-size:13px; color:#94a3b8;"><strong>Name:</strong> ${name}</p>
-          <p style="margin:0 0 6px; font-size:13px; color:#94a3b8;"><strong>Email:</strong> ${email}</p>
-          <p style="margin:0 0 12px; font-size:13px; color:#94a3b8;"><strong>Subject:</strong> ${subject}</p>
+          <p style="margin:0 0 6px; font-size:13px; color:#94a3b8;"><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p style="margin:0 0 6px; font-size:13px; color:#94a3b8;"><strong>Email:</strong> ${escapeHtml(email)}</p>
+          <p style="margin:0 0 12px; font-size:13px; color:#94a3b8;"><strong>Subject:</strong> ${escapeHtml(subject)}</p>
           <div style="background:#0f172a; border-left:4px solid #10b981; padding:12px; border-radius:6px; font-size:14px; color:#f1f5f9; line-height:1.5;">
-            ${message}
+            ${escapeHtml(message)}
           </div>
         </div>
         <div style="font-size:11px; color:#64748b; text-align:center;">Delivered via Email & Telegram Push.</div>
@@ -336,8 +339,10 @@ export const sendContactFormAutoResponderEmail = async (data: {
   name: string;
   email: string;
   subject: string;
+  /** The site owner's details, from the admin settings. */
+  owner: { name: string; role: string; email: string; url: string };
 }) => {
-  const { name, email, subject } = data;
+  const { name, email, subject, owner } = data;
   const cleanSubject = subject ? subject.trim() : 'Inquiry';
 
   const plainText = `Hi ${name},
@@ -347,29 +352,29 @@ Thank you for reaching out through my website! I have received your message rega
 I will review your inquiry and get back to you directly within 2 to 4 hours.
 
 Best regards,
-Md. Rifayet Hossen
-Full-Stack Engineer & AI Specialist
-rifayet.cse@gmail.com | https://rifayethossen.com`;
+${owner.name}
+${owner.role}
+${owner.email} | ${owner.url}`;
 
   const html = `<div style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; color: #1f2937; line-height: 1.6; max-width: 580px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px; background-color: #ffffff;">
-  <p>Hi <strong>${name}</strong>,</p>
+  <p>Hi <strong>${escapeHtml(name)}</strong>,</p>
 
-  <p>Thank you for reaching out through my portfolio website! I have successfully received your inquiry regarding <strong>"${cleanSubject}"</strong>.</p>
+  <p>Thank you for reaching out through my portfolio website! I have successfully received your inquiry regarding <strong>"${escapeHtml(cleanSubject)}"</strong>.</p>
 
-  <div style="background-color: #f3f4f6; border-left: 4px solid #4f46e5; padding: 12px 16px; border-radius: 4px; margin: 16px 0;">
+  <div style="background-color: #f3f4f6; border-left: 4px solid #2f58e6; padding: 12px 16px; border-radius: 4px; margin: 16px 0;">
     <p style="margin: 0; font-size: 14px; color: #374151;">
-      <strong>Response Notice:</strong> I personally review every inquiry and will get back to you directly at <strong>${email}</strong> within <strong>2 to 4 hours</strong>.
+      <strong>Response Notice:</strong> I personally review every inquiry and will get back to you directly at <strong>${escapeHtml(email)}</strong> within <strong>2 to 4 hours</strong>.
     </p>
   </div>
 
   <br/>
 
   <p style="margin-bottom: 4px;">Best regards,</p>
-  <p style="margin: 0; font-weight: bold; color: #111827; font-size: 16px;">Md. Rifayet Hossen</p>
-  <p style="margin: 2px 0 10px; color: #6b7280; font-size: 13px;">Full-Stack Engineer & AI Specialist</p>
+  <p style="margin: 0; font-weight: bold; color: #111827; font-size: 16px;">${escapeHtml(owner.name)}</p>
+  <p style="margin: 2px 0 10px; color: #6b7280; font-size: 13px;">${escapeHtml(owner.role)}</p>
   <p style="margin: 0; font-size: 13px;">
-    <a href="mailto:rifayet.cse@gmail.com" style="color: #4f46e5; text-decoration: none;">rifayet.cse@gmail.com</a> &bull; 
-    <a href="https://rifayethossen.com" style="color: #4f46e5; text-decoration: none;">rifayethossen.com</a>
+    <a href="mailto:${escapeHtml(owner.email)}" style="color: #2f58e6; text-decoration: none;">${escapeHtml(owner.email)}</a> &bull; 
+    <a href="${escapeHtml(owner.url)}" style="color: #2f58e6; text-decoration: none;">${escapeHtml(owner.url.replace(/^https?:\/\//, ''))}</a>
   </p>
 </div>`;
 
@@ -377,10 +382,10 @@ rifayet.cse@gmail.com | https://rifayethossen.com`;
     const transporter = createTransporter();
     const senderEmail = getDefaultSenderEmail();
     await transporter.sendMail({
-      from: `"Md. Rifayet Hossen" <${senderEmail}>`,
+      from: `"${owner.name}" <${senderEmail}>`,
       to: email,
       replyTo: senderEmail,
-      subject: `Re: ${cleanSubject} - Md. Rifayet Hossen`,
+      subject: `Re: ${cleanSubject} - ${owner.name}`,
       text: plainText,
       html: html
     });

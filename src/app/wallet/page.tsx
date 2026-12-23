@@ -1,33 +1,18 @@
-import { Metadata, Viewport } from 'next';
-import WalletMobileClient from './WalletMobileClient';
+import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { verifyToken } from '@/lib/auth';
+import WalletApp from './WalletApp';
+import '../admin/admin.css';
 
 export const metadata: Metadata = {
-  title: 'Personal Wallet Android App | Executive Financial Suite',
-  description: 'Standalone Mobile Android Application for Personal Finance, Net Worth, Wealth Vault, Daily Burn Rate & AI Advisor.',
+  title: 'Personal Wallet',
+  robots: { index: false, follow: false },
   manifest: '/wallet-manifest.json',
-  icons: {
-    icon: '/wallet-icon.png',
-    apple: '/apple-icon.png',
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Personal Wallet',
-  },
+  icons: { icon: '/wallet-icon.png', apple: '/wallet-icon.png' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Wallet' },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: '#0f172a',
-};
-
-export default function WalletMobilePage() {
-  return (
-    <main style={{ minHeight: '100vh', backgroundColor: '#090d16', color: '#f8fafc' }}>
-      <WalletMobileClient />
-    </main>
-  );
+export default async function WalletPage() {
+  const token = (await cookies()).get('admin_token')?.value;
+  return <div className="admin"><WalletApp unlocked={!!token && !!verifyToken(token)?.isAdmin} /></div>;
 }

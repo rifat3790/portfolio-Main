@@ -1,0 +1,373 @@
+/* Personal Wallet Responsive Helper Classes */
+.walletHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .walletHeader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .walletHeaderBtns {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .walletHeaderBtns button {
+    flex: 1;
+    min-width: 120px;
+    justify-content: center;
+  }
+}
+
+.walletTabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--glass-border-light);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+  max-width: 100%;
+  width: 100%;
+}
+
+.walletTabs button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .walletTabs {
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+  .walletTabs button {
+    padding: 8px 10px !important;
+    font-size: 0.76rem !important;
+  }
+}
+
+/* Grid Utility Layouts & Mobile Responsiveness */
+.grid260_1fr {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.grid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .grid260_1fr {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .grid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 840px) {
+  .grid3 {
+    grid-template-columns: 1fr;
+  }
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.monthsListContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .monthsListContainer {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 6px;
+      scrollbar-width: thin;
+  }
+  .monthsListContainer button {
+    white-space: nowrap;
+    min-width: 130px;
+    flex-shrink: 0;
+  }
+}
+
+.walletHudContainer {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 24px;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 14px;
+  padding: 16px;
+  width: 100%;
+}
+
+.walletHudCol1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  padding-right: 12px;
+}
+
+.walletHudCol2 {
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  padding-right: 12px;
+}
+
+.walletHudCol3 {
+  padding-left: 4px;
+}
+
+@media (max-width: 840px) {
+  .walletHudContainer {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 14px 12px;
+  }
+  .walletHudCol1 {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  .walletHudCol2 {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  .walletHudCol3 {
+    padding-left: 0;
+  }
+}
+
+.walletModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.walletModalBox {
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 480px) {
+  .walletModalBox {
+    padding: 18px 14px;
+    border-radius: 14px;
+  }
+}
+
+/* Wallet Responsive Card & Table System */
+.walletCard {
+  background: var(--card);
+  border: 1px solid var(--glass-border-light);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .walletCard {
+    padding: 8px 4px !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: 12px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .walletCard {
+    padding: 4px 2px !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: 10px !important;
+  }
+}
+
+.walletTableWrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+  display: block !important;
+  background: rgba(7, 8, 15, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  scrollbar-width: thin;
+  margin-bottom: 12px;
+}
+
+.walletTableWrapper table {
+  width: 100%;
+  min-width: 520px !important;
+  border-collapse: collapse;
+}
+
+@media (max-width: 600px) {
+  .walletTableWrapper table {
+    min-width: 500px !important;
+  }
+  .walletTableWrapper th,
+  .walletTableWrapper td {
+    padding: 10px 8px !important;
+    font-size: 0.76rem !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .grid4 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .grid3 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .grid2 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+}
+
+/* Smart Analytics, Wealth Vault & Remittance Tools Responsive Styling */
+.analyticsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.wealthGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.toolsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.healthGaugeCard {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--card) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.assetCardItem {
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 16px;
+  transition: all 0.3s ease;
+}
+
+.assetCardItem:hover {
+  border-color: var(--accent-gold);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* Mobile Card List vs Desktop Table Display */
+.desktopTableOnly {
+  display: block;
+}
+
+.mobileLedgerList {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .desktopTableOnly {
+    display: none !important;
+  }
+  .mobileLedgerList {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    }
+  .analyticsGrid,
+  .wealthGrid,
+  .toolsGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}

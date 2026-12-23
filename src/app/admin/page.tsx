@@ -1,25 +1,13 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { verifyToken } from '@/lib/auth';
-import DashboardClient from './DashboardClient';
+import Dashboard from './Dashboard';
 
-export const metadata = {
-  title: 'Luxury Console | Admin Dashboard',
-  description: 'Control panel for your portfolio content and communication logs.',
-};
+export const metadata: Metadata = { title: 'Admin' };
 
 export default async function AdminPage() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_token')?.value;
-
-  if (!token) {
-    redirect('/admin/login');
-  }
-
-  const decoded = verifyToken(token);
-  if (!decoded || !decoded.isAdmin) {
-    redirect('/admin/login');
-  }
-
-  return <DashboardClient />;
+  const token = (await cookies()).get('admin_token')?.value;
+  if (!token || !verifyToken(token)?.isAdmin) redirect('/admin/login');
+  return <Dashboard />;
 }

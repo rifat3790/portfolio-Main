@@ -182,7 +182,7 @@ const WalletMonthSchema: Schema = new Schema(
 );
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.WalletMonth) {
-  delete (mongoose.models as any).WalletMonth;
+  delete (mongoose.models as Record<string, unknown>).WalletMonth;
 }
 
 export default mongoose.models.WalletMonth || mongoose.model<IWalletMonth>('WalletMonth', WalletMonthSchema);

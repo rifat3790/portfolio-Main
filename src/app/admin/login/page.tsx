@@ -1,130 +1,47 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Lock, Eye, EyeOff, Terminal } from 'lucide-react';
-import styles from '../admin.module.css';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [show, setShow] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!password) return;
-
-    setLoading(true);
+    setBusy(true);
     setError('');
-
     try {
-      const response = await fetch('/api/auth/login', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
       });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        router.push('/admin');
-        router.refresh();
-      } else {
-        setError(data.error || 'Invalid credentials');
-      }
-    } catch (err) {
-      console.error(err);
-      setError('An error occurred. Please try again.');
-    } finally {
-      setLoading(false);
+      if (res.ok) return location.assign('/admin');
+      setError((await res.json().catch(() => ({}))).error ?? 'Could not log in.');
+    } catch {
+      setError('No connection to the server.');
     }
+    setBusy(false);
   };
 
   return (
-    <div className={styles.loginWrapper}>
-      <div className={styles.loginGlow} />
-      
-      <div className={styles.loginCard}>
-        <div className={styles.loginHeader}>
-          <div style={{ display: 'inline-flex', padding: 12, borderRadius: 50, background: 'rgba(212, 175, 55, 0.05)', marginBottom: 16 }}>
-            <Terminal color="#d4af37" size={32} />
+    <main className="a-login">
+      <form onSubmit={submit} className="a-card">
+        <h1>Admin login</h1>
+        <p className="a-muted">Manage projects, articles, messages and settings.</p>
+        <div className="a-field"><label className="a-label" htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" required autoFocus /></div>
+        <div className="a-field">
+          <label className="a-label" htmlFor="password">Password</label>
+          <div className="a-password">
+            <input id="password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required />
+            <button type="button" className="a-icon" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff size={17} /> : <Eye size={17} />}</button>
           </div>
-          <h1 className={`${styles.loginTitle} gold-gradient-text`}>Rifat Portal</h1>
-          <p className={styles.loginSubtitle}>Access control console</p>
         </div>
-
-        {error && <div className={styles.errorMsg}>{error}</div>}
-
-        <form onSubmit={handleSubmit}>
-          <div className={styles.formGroup}>
-            <label htmlFor="email" className={styles.label}>
-              Admin Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@example.com"
-              className={styles.input}
-              required
-            />
-          </div>
-
-          <div className={styles.formGroup}>
-            <label htmlFor="password" className={styles.label}>
-              Console Key
-            </label>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className={styles.input}
-                style={{ width: '100%', paddingRight: '48px' }}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '12px',
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--text-muted)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className={`${styles.submitBtn} btn-premium btn-premium-gold`}
-          >
-            {loading ? (
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                Verifying Key...
-              </span>
-            ) : (
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Lock size={16} /> Enter Dashboard
-              </span>
-            )}
-          </button>
-        </form>
-      </div>
-    </div>
+        {error && <p className="a-error" role="alert">{error}</p>}
+        <button className="a-btn main" disabled={busy}>{busy ? 'Logging in' : 'Log in'} <ArrowRight size={18} /></button>
+      </form>
+    </main>
   );
 }

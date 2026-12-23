@@ -24,7 +24,7 @@ const TestimonialSchema: Schema = new Schema(
 );
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.Testimonial) {
-  delete (mongoose.models as any).Testimonial;
+  delete (mongoose.models as Record<string, unknown>).Testimonial;
 }
 
 export default mongoose.models.Testimonial || mongoose.model<ITestimonial>('Testimonial', TestimonialSchema);

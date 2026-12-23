@@ -2,25 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import VisitorLog from '@/models/VisitorLog';
 
-// Helper to map country codes to full country names
-const COUNTRY_MAP: Record<string, string> = {
-  BD: 'Bangladesh',
-  US: 'United States',
-  GB: 'United Kingdom',
-  DE: 'Germany',
-  CA: 'Canada',
-  AU: 'Australia',
-  IN: 'India',
-  SG: 'Singapore',
-  AE: 'United Arab Emirates',
-  JP: 'Japan',
-  FR: 'France',
-  NL: 'Netherlands',
-  SE: 'Sweden',
-  CH: 'Switzerland',
-  BR: 'Brazil',
-  ZA: 'South Africa',
-};
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,8 +16,8 @@ export async function POST(req: NextRequest) {
 
     // Extract Edge Country Code from Vercel / Cloudflare headers
     const vercelCountry = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry');
-    const countryCode = (vercelCountry ? vercelCountry.toUpperCase() : 'BD');
-    const country = COUNTRY_MAP[countryCode] || 'Bangladesh';
+    const countryCode = /^[A-Za-z]{2}$/.test(vercelCountry ?? '') ? vercelCountry!.toUpperCase() : '';
+    const country = (countryCode && countryNames.of(countryCode)) || 'Unknown';
 
     const userAgent = req.headers.get('user-agent') || '';
 
@@ -61,8 +43,8 @@ export async function POST(req: NextRequest) {
       browser = 'Other';
     }
 
-    const action = data.action || 'pageview';
-    const pageUrl = data.pageUrl || '/';
+    const action = String(data.action || 'pageview').slice(0, 40);
+    const pageUrl = String(data.pageUrl || '/').slice(0, 300);
 
     const log = await VisitorLog.create({
       ip,
@@ -73,7 +55,7 @@ export async function POST(req: NextRequest) {
       device,
       browser,
       action,
-      metadata: data.metadata || {},
+      metadata: { title: String(data.metadata?.title ?? '').slice(0, 200) },
     });
 
     return NextResponse.json({ success: true, id: log._id });

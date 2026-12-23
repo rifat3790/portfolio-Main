@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
         ChatSession.findOneAndUpdate(
           { sessionId },
           { unreadCount: 0, lastSeenByAdmin: now },
-          { new: true }
+          { returnDocument: 'after' }
         ),
         Message.find({ sessionId }).sort({ createdAt: 1 }),
       ]);

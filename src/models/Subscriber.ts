@@ -10,7 +10,7 @@ const SubscriberSchema = new Schema<ISubscriber>({
 }, { timestamps: true });
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.Subscriber) {
-  delete (mongoose.models as any).Subscriber;
+  delete (mongoose.models as Record<string, unknown>).Subscriber;
 }
 
 export default mongoose.models.Subscriber || mongoose.model<ISubscriber>('Subscriber', SubscriberSchema);

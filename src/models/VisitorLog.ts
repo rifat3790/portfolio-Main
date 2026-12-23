@@ -10,16 +10,16 @@ export interface IVisitorLog extends Document {
   device: 'Desktop' | 'Mobile' | 'Tablet';
   browser: 'Chrome' | 'Safari' | 'Firefox' | 'Edge' | 'Other';
   action: string; // 'pageview' | 'click_project' | 'download_cv' | 'open_chat' | 'submit_contact' etc.
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   createdAt: Date;
 }
 
 const VisitorLogSchema: Schema = new Schema(
   {
     ip: { type: String, default: '127.0.0.1' },
-    country: { type: String, default: 'Bangladesh' },
-    countryCode: { type: String, default: 'BD' },
-    city: { type: String, default: 'Dhaka' },
+    country: { type: String, default: 'Unknown' },
+    countryCode: { type: String, default: '' },
+    city: { type: String, default: '' },
     pageUrl: { type: String, default: '/' },
     userAgent: { type: String, default: '' },
     device: { type: String, enum: ['Desktop', 'Mobile', 'Tablet'], default: 'Desktop' },
@@ -29,10 +29,11 @@ const VisitorLogSchema: Schema = new Schema(
   },
   { timestamps: true }
 );
+VisitorLogSchema.index({ createdAt: -1 });
 
 // Delete model cached during dev reload if present
 if (process.env.NODE_ENV === 'development' && mongoose.models.VisitorLog) {
-  delete (mongoose.models as any).VisitorLog;
+  delete (mongoose.models as Record<string, unknown>).VisitorLog;
 }
 
 export default mongoose.models.VisitorLog || mongoose.model<IVisitorLog>('VisitorLog', VisitorLogSchema);

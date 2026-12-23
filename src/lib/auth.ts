@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'crypto';
 import jwt from 'jsonwebtoken';
 import { NextRequest } from 'next/server';
 
@@ -27,34 +28,14 @@ export function verifyToken(token: string): DecodedToken | null {
   }
 }
 
+/** Constant-time comparison, so response times reveal nothing about the secret. */
+export function sameSecret(a: string, b: string): boolean {
+  const hash = (v: string) => createHash('sha256').update(v).digest();
+  return timingSafeEqual(hash(a), hash(b));
+}
+
+/** The admin cookie, or the same token as a Bearer header for app clients. */
 export function isAuthenticated(req: NextRequest): boolean {
-  // Check cookie
-  const cookieToken = req.cookies.get('admin_token')?.value;
-  if (cookieToken && verifyToken(cookieToken)?.isAdmin) {
-    return true;
-  }
-
-  // Check Bearer authorization header
-  const authHeader = req.headers.get('authorization');
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const bearerToken = authHeader.substring(7);
-    if (bearerToken && verifyToken(bearerToken)?.isAdmin) {
-      return true;
-    }
-  }
-
-  // Check x-admin-token header
-  const customHeaderToken = req.headers.get('x-admin-token');
-  if (customHeaderToken && verifyToken(customHeaderToken)?.isAdmin) {
-    return true;
-  }
-
-  // Check direct x-admin-password header for mobile quick auth
-  const customAdminPassword = req.headers.get('x-admin-password');
-  const envPassword = process.env.ADMIN_PASSWORD;
-  if (envPassword && customAdminPassword && customAdminPassword === envPassword) {
-    return true;
-  }
-
-  return false;
+  const token = req.cookies.get('admin_token')?.value ?? req.headers.get('authorization')?.replace(/^Bearer /, '');
+  return !!token && !!verifyToken(token)?.isAdmin;
 }

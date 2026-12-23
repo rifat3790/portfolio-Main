@@ -112,8 +112,11 @@ export interface ISetting extends Document {
   seoDescription?: string;
   seoKeywords?: string;
   canonicalUrl?: string;
+  alternateUrl?: string;
   googleSiteVerification?: string;
   ogImageUrl?: string;
+  // Section copy, process steps and FAQs (see src/lib/site-content.ts)
+  content?: Record<string, unknown>;
 }
 
 const NavbarLinkSchema = new Schema<INavbarLink>({
@@ -236,8 +239,10 @@ const SettingSchema = new Schema<ISetting>({
   seoDescription: { type: String, default: 'Refayet Hossen (also known as Rifayet Hossen) is a premier Shopify Developer, Full Stack Web Developer, and E-commerce Specialist building high-converting Shopify stores, custom e-commerce websites, and new website builds with Next.js, React, Node.js, and Shopify Liquid.' },
   seoKeywords: { type: String, default: 'Refayet Hossen, Rifayet Hossen, Md. Refayet Hossen, Md Rifayet Hossen, Rifat, rifat3790, Best shopify developer, Shopify developer, Shopify expert, Shopify liquid developer, Shopify theme developer, Shopify speed optimization, Web developer, Full stack developer, Full stack web developer, Next.js developer, Next.js 16 developer, React developer, Node.js developer, MERN stack developer, e-commerce website, ecommerce store, New website build, Custom web application, Headless Shopify developer' },
   canonicalUrl: { type: String, default: 'https://rifat-portfolio-brown.vercel.app' },
+  alternateUrl: { type: String, default: 'https://rifatportfolio-beige.vercel.app' },
   googleSiteVerification: { type: String, default: 'SS7ibWZJLzqWLymSqKjIvm_BLRj6aJ_dv9FNqugK-P4' },
   ogImageUrl: { type: String, default: '' },
+  content: { type: Schema.Types.Mixed },
 }, { timestamps: true });
 
 if (mongoose.models.Setting) {

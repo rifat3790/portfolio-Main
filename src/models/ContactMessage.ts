@@ -18,7 +18,7 @@ const ContactMessageSchema = new Schema<IContactMessage>({
 }, { timestamps: true });
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.ContactMessage) {
-  delete (mongoose.models as any).ContactMessage;
+  delete (mongoose.models as Record<string, unknown>).ContactMessage;
 }
 
 export default mongoose.models.ContactMessage || mongoose.model<IContactMessage>('ContactMessage', ContactMessageSchema);

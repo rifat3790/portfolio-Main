@@ -51,8 +51,8 @@ const ChatSessionSchema: Schema = new Schema(
 );
 
 if (process.env.NODE_ENV === 'development') {
-  if (mongoose.models.Message) delete (mongoose.models as any).Message;
-  if (mongoose.models.ChatSession) delete (mongoose.models as any).ChatSession;
+  if (mongoose.models.Message) delete (mongoose.models as Record<string, unknown>).Message;
+  if (mongoose.models.ChatSession) delete (mongoose.models as Record<string, unknown>).ChatSession;
 }
 
 export const Message = mongoose.models.Message || mongoose.model<IMessage>('Message', MessageSchema);

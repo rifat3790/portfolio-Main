@@ -42,7 +42,7 @@ const ProjectSchema: Schema = new Schema(
 );
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.Project) {
-  delete (mongoose.models as any).Project;
+  delete (mongoose.models as Record<string, unknown>).Project;
 }
 
 export default mongoose.models.Project || mongoose.model<IProject>('Project', ProjectSchema);

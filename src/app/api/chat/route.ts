@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import dbConnect from '@/lib/db';
 import { Message, ChatSession } from '@/models/Chat';
 import { isAuthenticated } from '@/lib/auth';
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
         await ChatSession.findOneAndUpdate(
           { sessionId },
           { unreadCount: 0, lastSeenByAdmin: now },
-          { new: true }
+          { returnDocument: 'after' }
         );
       } else {
         // Visitor viewing: Mark all admin messages as seen
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
         await ChatSession.findOneAndUpdate(
           { sessionId },
           { lastSeenByUser: now },
-          { new: true }
+          { returnDocument: 'after' }
         );
       }
 
@@ -83,7 +83,17 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const data = await req.json();
-    const { action, sessionId, sender, text, image, userName, userEmail } = data;
+    const { action, sender } = data;
+    // Plain, bounded strings only: these values go into database queries and emails.
+    const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const sessionId = str(data.sessionId, 100);
+    const text = str(data.text, 5000);
+    const userName = str(data.userName, 100);
+    const userEmail = str(data.userEmail, 200);
+    const image = str(data.image, 4_000_000);
+    if (image && !/^data:image\/(png|jpe?g|webp|gif);base64,/.test(image)) {
+      return NextResponse.json({ error: 'Only images can be attached.' }, { status: 400 });
+    }
 
     if (!sessionId) {
       return NextResponse.json({ error: 'Session ID is required' }, { status: 400 });
@@ -101,21 +111,19 @@ export async function POST(req: NextRequest) {
         }
         await ChatSession.findOneAndUpdate(
           { sessionId },
-          { adminTypingUntil: typingExpiry },
-          { upsert: true }
+          { adminTypingUntil: typingExpiry }
         );
       } else {
         await ChatSession.findOneAndUpdate(
           { sessionId },
-          { userTypingUntil: typingExpiry },
-          { upsert: true }
+          { userTypingUntil: typingExpiry }
         );
       }
       return NextResponse.json({ success: true });
     }
 
-    if (!sender) {
-      return NextResponse.json({ error: 'Sender is required' }, { status: 400 });
+    if ((sender !== 'user' && sender !== 'admin') || (!text && !image)) {
+      return NextResponse.json({ error: 'Write a message first.' }, { status: 400 });
     }
 
     // Enforce that only authenticated admins can send messages as 'admin'
@@ -130,13 +138,13 @@ export async function POST(req: NextRequest) {
     const newMessage = await Message.create({
       sessionId,
       sender,
-      text: text || '',
+      text,
       image: image || null,
       seen: false,
     });
 
     // Update the ChatSession document
-    const updateObj: Record<string, any> = {
+    const updateObj: Record<string, unknown> = {
       ...typingClear,
       updatedAt: new Date(),
     };
@@ -156,7 +164,7 @@ export async function POST(req: NextRequest) {
           ...updateObj, 
           $inc: { unreadCount: 1 } 
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
 
       // Check if this is the first message in this session or if admin has not replied yet
@@ -175,13 +183,13 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      // Send instant notification alert in background
-      sendLiveChatNotificationEmail({
+      // Sent after the response, and kept alive until done on Vercel
+      after(() => sendLiveChatNotificationEmail({
         sessionId,
         senderName: userName || 'Website Visitor',
         senderEmail: userEmail || 'Not provided',
         messageText: text || (image ? 'Sent an attachment / image' : 'New chat message')
-      }).catch(err => console.error('Error sending chat email alert:', err));
+      }).catch(err => console.error('Error sending chat email alert:', err)));
 
     } else {
       // If admin replied, reset unreadCount to 0
@@ -191,7 +199,7 @@ export async function POST(req: NextRequest) {
           ...updateObj, 
           unreadCount: 0 
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
     }
 

@@ -39,13 +39,17 @@ It seamlessly pairs high-art editorial visual typography with high-performance N
 
 ---
 
-## 🔮 1. Public Editorial Portfolio & Dynamic 8-Layout Engine
+## 🔮 1. Public Portfolio
 
-A dynamic theme engine allowing instant rendering of key page sections across **8 luxury layout variations**:
-- 💼 **Selected Works (Projects):** Asymmetric Gallery, Classic Grid, Horizontal Drag Carousel, Staggered Masonry, Large List Rows, Borderless Minimal Cards, Split Parallax, and Minimal List.
-- ⚡ **Technical Proficiency (Skills):** Progress Bars, Glass Cards Grid, Infinite Marquee Track, Minimalist Tag Cloud, Timeline Stages, Dual-Column Table, Circular Dials, and Modern Badges.
-- 💬 **Client Reviews (Testimonials):** Columns Grid, Carousel Slider, Masonry Wall, Huge Featured Quote, Split Sticky, Chat Bubbles Mockup, Gold Citation Quotes, and Infinite Ribbon.
-- 📰 **Journal (Blogs):** Split Sticky Editorial, List Rows, Cards Grid, Magazine Split, Cover Story Banner, Alternate Blocks, Horizontal Strip, and Minimalist List.
+- **Everything comes from MongoDB.** Projects, services, skills, experience, testimonials, articles, page headings, process, FAQs, menu and SEO are edited in `/admin` and go live on the next visit.
+- **Static pages.** `src/lib/site.ts` loads the content once; pages are prerendered and refreshed after each admin save.
+- **Images.** Uploads stay in MongoDB, and `/media/...` serves them as resized WebP files with permanent caching (`src/lib/media.ts`).
+- **Pages.** `/`, `/work`, `/work/[slug]`, `/blog`, `/blog/[slug]`, in dark and light themes.
+- **Motion.** CSS scroll-driven animations and View Transitions, with no animation library.
+
+### Admin
+
+`src/app/admin/config.ts` describes every form. To add a field, add it to the Mongoose model and to that file.
 
 ---
 
@@ -113,7 +117,7 @@ A 100% dynamic, MongoDB-backed 9-subtab executive financial operating system:
 | **Database & ODM** | MongoDB & Mongoose |
 | **Infographic Engine** | QuickChart API (PNG Chart Rendering) |
 | **Styling System** | Vanilla CSS Modules with Luxury Design Tokens |
-| **Animations** | Framer Motion (Fluid drag physics & spring transitions) |
+| **Animations** | CSS scroll-driven animations and View Transitions |
 | **Icons** | Lucide React |
 | **Push Notifications** | Telegram Bot API (`sendPhoto`, `sendMessage`), Nodemailer |
 | **Auth** | JWT Tokens with HTTP-only Cookies |
@@ -144,21 +148,10 @@ Visit `http://localhost:3000` for the main portfolio, or `http://localhost:3000/
 
 ---
 
-## 🎨 Design System & Luxury Design Tokens (`globals.css`)
+## 🎨 Design
 
-```css
-:root {
-  --accent-gold: #f59e0b;          /* Primary Luxury Gold */
-  --accent-champagne: #fbbf24;     /* Champagne Gold Accent */
-  --bg-primary: #07070b;           /* Deep Midnight Dark */
-  --bg-secondary: #0f172a;         /* Slate Secondary Container */
-  --glass-bg: rgba(15, 23, 42, 0.4);/* Glassmorphism Background */
-  --glass-border: rgba(255, 255, 255, 0.08); /* Ambient Border */
-}
-```
+Colours and type are CSS variables at the top of `src/app/(site)/site.css` (public site) and `src/app/admin/admin.css` (admin and wallet). Every primary button uses `--accent`.
 
----
+## ☁️ Deploying on Vercel
 
-<p align="center">
-  ⚜️ <strong>Refayet Hossen Executive OS</strong> — Meticulously engineered for digital mastery and financial intelligence.
-</p>
+Set `MONGODB_URI` for **Production and Preview**: pages are built from the database, so a build without it fails. Also set `JWT_SECRET` (long and random), `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `CRON_SECRET`.

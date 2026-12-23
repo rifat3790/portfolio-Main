@@ -18,7 +18,7 @@ const ServiceSchema: Schema = new Schema(
 );
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.Service) {
-  delete (mongoose.models as any).Service;
+  delete (mongoose.models as Record<string, unknown>).Service;
 }
 
 export default mongoose.models.Service || mongoose.model<IService>('Service', ServiceSchema);

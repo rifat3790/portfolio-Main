@@ -1,7 +1,7 @@
 import { IWalletMonthData, IWalletExpense, IWalletIncome, IWalletAsset } from '../types/wallet';
 
 // Configuration: API base URL (Production Vercel URL or local dev tunnel)
-export const API_BASE_URL = 'https://rifat3790.vercel.app/api/admin/wallet';
+export const API_BASE_URL = 'https://rifatportfolio-beige.vercel.app/api/admin/wallet';
 
 export const fetchWalletMonths = async (): Promise<IWalletMonthData[]> => {
   try {

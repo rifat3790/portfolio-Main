@@ -41,7 +41,6 @@ export async function GET(req: NextRequest) {
     const daysRemaining = Math.max(1, daysInMonth - daysElapsed + 1);
 
     const dailyAverage = totalExpense / daysElapsed;
-    const targetCap = latestMonth.targetDailyCap || 2000;
     const recommendedDailyCap = Math.max(0, netSavings) / daysRemaining;
 
     // Calculate no-spend days in current month

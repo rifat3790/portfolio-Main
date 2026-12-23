@@ -27,7 +27,7 @@ const BlogSchema = new Schema<IBlog>({
 }, { timestamps: true });
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.Blog) {
-  delete (mongoose.models as any).Blog;
+  delete (mongoose.models as Record<string, unknown>).Blog;
 }
 
 export default mongoose.models.Blog || mongoose.model<IBlog>('Blog', BlogSchema);

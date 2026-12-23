@@ -1,6 +1,5 @@
 import dbConnect from './db';
 import ProjectIssue from '@/models/ProjectIssue';
-import { sendWhatsAppNotification } from './whatsappService';
 
 export function parseOperationNote(noteStr: string): { memberName: string; teamName: string } {
   if (!noteStr || !noteStr.trim()) {
@@ -27,10 +26,7 @@ export function getIssueKey(r: Record<string, string>, index: number): string {
   return `row_${index}_${profile}_${client}_${date}_${notes}_${noteOp}_${url}`;
 }
 
-function escapeHtml(str: string): string {
-  if (!str) return '';
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+
 
 export async function checkAndNotifyNewIssues(records: Record<string, string>[], forceNotify: boolean = false) {
   if (!records || records.length === 0) return { newCount: 0 };

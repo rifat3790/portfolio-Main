@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import WalletMonth from '@/models/WalletMonth';
 import { sendWalletDailyEmailReport } from '@/lib/emailService';
-import { sendWhatsAppNotification, sendTelegramPhotoNotification, sendTelegramCustomBroadcast } from '@/lib/whatsappService';
+import { sendTelegramPhotoNotification, sendTelegramCustomBroadcast  } from '@/lib/whatsappService';
 import { isAuthenticated } from '@/lib/auth';
 
 // Helper function to format currency
@@ -31,7 +31,7 @@ async function ensureAutoMonthCreated() {
       carriedOver = Math.max(0, (prev.carriedOverSavings || 0) + prevInc - prevExp - prevLoans);
     }
 
-    const newMonth = await WalletMonth.create({
+    await WalletMonth.create({
       monthName: currentMonthName,
       salary: 0,
       addon: 0,

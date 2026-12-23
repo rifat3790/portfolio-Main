@@ -1,16 +1,13 @@
+/* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps, react/no-unescaped-entities -- loads once, then copies the chosen month into the form fields */
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Wallet, Plus, Layers, TrendingUp, Edit, Download, Trash2, FileText, X, PieChart,
-  HandCoins, CheckCircle2, Clock, Send, Copy, User, Calendar, MessageCircle, AlertCircle, RefreshCw, Check, AlertTriangle,
-  Target, Zap, ArrowUpDown, ShieldAlert, Sparkles, Eye, EyeOff, CreditCard, ShieldCheck, PiggyBank, Flame,
-  TrendingDown, Lock, Award, Tag, CopyCheck, Share2, Gauge, FilePlus, Sliders, Activity, Compass, Filter,
-  BarChart3, Coins, Globe, Building2, Laptop, DollarSign, Briefcase, ArrowRightLeft, Save, Bell,
-  Calculator, Percent, Scale, RefreshCcw, Landmark, CircleDollarSign, ArrowUpRight, ArrowDownRight, CheckSquare
+import { Wallet, Plus, Layers, TrendingUp, Edit, Download, Trash2, FileText, X, PieChart, HandCoins, CheckCircle2,
+  Clock, Send, Calendar, MessageCircle, RefreshCw, AlertTriangle, Target, Zap, ShieldAlert, Sparkles, Eye,
+  EyeOff, CreditCard, ShieldCheck, PiggyBank, Flame, Lock, Award, Gauge, Sliders, Activity, Compass, BarChart3,
+  Globe, Building2, Briefcase, Save, Bell, Scale, CircleDollarSign 
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import styles from '../admin.module.css';
+import styles from '../wallet.module.css';
 
 export interface IWalletExpense {
   _id?: string;
@@ -131,31 +128,26 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   const [isSmtpModalOpen, setIsSmtpModalOpen] = useState<boolean>(false);
 
   // AI Financial Simulator State
-  const [simReturnRate, setSimReturnRate] = useState<number>(8);
-  const [simMonthlySavings, setSimMonthlySavings] = useState<number>(15000);
-  const [simYears, setSimYears] = useState<number>(5);
 
   // 🔮 Predictive Runway & FIRE State
   const [fireRoiRate, setFireRoiRate] = useState<number>(9);
   const [fireInflationRate, setFireInflationRate] = useState<number>(6);
-  const [fireCurrentAge, setFireCurrentAge] = useState<number>(25);
-  const [fireRetireAge, setFireRetireAge] = useState<number>(45);
+  const [fireCurrentAge] = useState<number>(25);
+  const [fireRetireAge] = useState<number>(45);
   const [fireContributionMonthly, setFireContributionMonthly] = useState<number>(15000);
   const [runwayAusterityCut, setRunwayAusterityCut] = useState<number>(0);
-  const [fireSwrMultiplier, setFireSwrMultiplier] = useState<number>(25); // 25 = 4% rule
+  const [fireSwrMultiplier] = useState<number>(25); // 25 = 4% rule
 
   // 🎯 50/30/20 Smart Budget Allocator State
   const [budgetPreset, setBudgetPreset] = useState<'50-30-20' | '40-10-50' | '70-10-20' | 'custom'>('50-30-20');
-  const [customNeedsTarget, setCustomNeedsTarget] = useState<number>(50);
-  const [customWantsTarget, setCustomWantsTarget] = useState<number>(30);
-  const [customSavingsTarget, setCustomSavingsTarget] = useState<number>(20);
-  const [envelopeAllocations, setEnvelopeAllocations] = useState<{ [cat: string]: number }>({});
+  const [customNeedsTarget] = useState<number>(50);
+  const [customWantsTarget] = useState<number>(30);
+  const [customSavingsTarget] = useState<number>(20);
 
   // 💳 Debt Avalanche & Subscription Radar State
   const [debtPayoffExtraMonthly, setDebtPayoffExtraMonthly] = useState<number>(5000);
   const [debtPayoffStrategy, setDebtPayoffStrategy] = useState<'avalanche' | 'snowball'>('avalanche');
   const [subCompRoi, setSubCompRoi] = useState<number>(10);
-  const [subCompYears, setSubCompYears] = useState<number>(10);
 
   // 🌐 Global Treasury & PPP State
   const [selectedTreasuryCur, setSelectedTreasuryCur] = useState<'USD' | 'EUR' | 'GBP' | 'AED' | 'CAD' | 'INR' | 'SGD' | 'USDT'>('USD');
@@ -191,7 +183,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   const [consolidatedSortBy, setConsolidatedSortBy] = useState<'name' | 'income_desc' | 'savings_desc' | 'rate_desc'>('name');
 
   // 🎯 Savings Goals & Wealth Target Allocator State
-  const [savingsGoals, setSavingsGoals] = useState<ISavingsGoal[]>([]);
+  const [, setSavingsGoals] = useState<ISavingsGoal[]>([]);
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState('');
   const [goalName, setGoalName] = useState('');
@@ -213,10 +205,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   const [assetGrowthRate, setAssetGrowthRate] = useState('');
 
   // 💱 Remittance & FX Converter State
-  const [baseCurrency, setBaseCurrency] = useState<'USD' | 'EUR' | 'GBP' | 'BDT' | 'INR' | 'CAD' | 'AED'>('USD');
-  const [targetCurrency, setTargetCurrency] = useState<'BDT' | 'USD' | 'EUR' | 'GBP' | 'INR' | 'CAD' | 'AED'>('BDT');
-  const [convertAmount, setConvertAmount] = useState<string>('1000');
-  const [netWorthTarget, setNetWorthTarget] = useState<number>(1000000);
+  const [netWorthTarget] = useState<number>(1000000);
   // 📢 Custom Telegram Broadcast & Group Dispatch Console State
   const [customBroadcastText, setCustomBroadcastText] = useState('');
   const [customBroadcastImageUrl, setCustomBroadcastImageUrl] = useState('');
@@ -464,7 +453,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   }, 0);
   const globalGrossSavings = globalTotalIncome - globalTotalSpent;
   const globalTotalSavings = months.length > 0 ? getSavings(months[months.length - 1]) : 0;
-  const globalNetBalance = globalTotalSavings;
   const globalSavingsRate = globalTotalIncome > 0 ? (globalGrossSavings / globalTotalIncome) * 100 : 0;
 
   // Expense Categories mapping & colors
@@ -510,7 +498,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
   const getHealthGrade = (score: number) => {
     if (score >= 80) return { grade: 'Excellent', color: '#10b981', border: '#10b981' };
-    if (score >= 60) return { grade: 'Healthy', color: '#818cf8', border: '#818cf8' };
+    if (score >= 60) return { grade: 'Healthy', color: '#8fadff', border: '#8fadff' };
     if (score >= 40) return { grade: 'Balanced', color: '#fbbf24', border: '#fbbf24' };
     return { grade: 'Over-concentrated', color: '#f87171', border: '#f87171' };
   };
@@ -623,16 +611,17 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   };
 
   // ML Debt Recovery Risk Scorer
+  const [now] = useState(() => Date.now());
   const calculateLoanMLRiskScore = (loan: IWalletLoan) => {
     if (loan.status === 'Returned') return { score: 100, label: 'Low Risk (Returned)', color: '#10b981' };
     
-    const daysElapsed = Math.floor((Date.now() - new Date(loan.date).getTime()) / (1000 * 60 * 60 * 24));
+    const daysElapsed = Math.floor((now - new Date(loan.date).getTime()) / (1000 * 60 * 60 * 24));
     let score = 90;
     if (daysElapsed > 60) score -= 40;
     else if (daysElapsed > 30) score -= 20;
 
     if (loan.dueDate) {
-      const dueDaysLeft = Math.floor((new Date(loan.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+      const dueDaysLeft = Math.floor((new Date(loan.dueDate).getTime() - now) / (1000 * 60 * 60 * 24));
       if (dueDaysLeft < 0) score -= 30; // Overdue penalty
     }
 
@@ -810,7 +799,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 font-family: system-ui, sans-serif;
               }
               .no-print button {
-                background: #6366f1;
+                background: #3b66f5;
                 color: #ffffff;
                 border: none;
                 padding: 8px 16px;
@@ -856,7 +845,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         printWithIframe(htmlContent, title);
       }
-    } catch (err) {
+    } catch {
       printWithIframe(htmlContent, title);
     }
   };
@@ -864,17 +853,15 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   const printMonthPDF = (m: IWalletMonthData) => {
     const totalIncome = getIncomeTotal(m);
     const totalExpense = getExpenseTotal(m);
-    const netSavings = getSavings(m);
     const activeLoans = getActiveLoansTotal(m);
     const returnedLoans = getReturnedLoansTotal(m);
     const netBalance = getNetBalance(m);
-    const savingsRate = totalIncome > 0 ? ((netSavings / totalIncome) * 100).toFixed(1) : '0.0';
 
     const htmlContent = `
       <div style="font-family: 'Plus Jakarta Sans', sans-serif; color: #1e293b; background: #ffffff; padding: 24px; line-height: 1.5;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 24px;">
           <div>
-            <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #4f46e5;">RIFAT FINANCE CONSOLE</h1>
+            <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #3b66f5;">RIFAT FINANCE CONSOLE</h1>
             <p style="margin: 4px 0 0 0; font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Personal Wallet & Debt Ledger</p>
           </div>
           <div style="text-align: right;">
@@ -1002,7 +989,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       <div style="font-family: 'Plus Jakarta Sans', sans-serif; color: #1e293b; background: #ffffff; padding: 24px; line-height: 1.5;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 24px;">
           <div>
-            <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #4f46e5;">RIFAT FINANCE CONSOLE</h1>
+            <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #3b66f5;">RIFAT FINANCE CONSOLE</h1>
             <p style="margin: 4px 0 0 0; font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Personal Wallet Ledger</p>
           </div>
           <div style="text-align: right;">
@@ -1056,7 +1043,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <td style="padding: 8px; font-size: 11px; text-align: right; font-weight: 600; color: #0f172a;">৳${inc.toLocaleString()}</td>
                     <td style="padding: 8px; font-size: 11px; text-align: right; color: #dc2626;">৳${exp.toLocaleString()}</td>
                     <td style="padding: 8px; font-size: 11px; text-align: right; font-weight: 600; color: #16a34a;">৳${sav.toLocaleString()}</td>
-                    <td style="padding: 8px; font-size: 11px; text-align: right; font-weight: 700; color: #4f46e5;">${rate}%</td>
+                    <td style="padding: 8px; font-size: 11px; text-align: right; font-weight: 700; color: #3b66f5;">${rate}%</td>
                   </tr>
                 `;
               }).join('')}
@@ -1101,7 +1088,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to create month sheet', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error saving month', 'error');
     }
   };
@@ -1128,7 +1115,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to update month settings', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error saving data', 'error');
     }
   };
@@ -1146,7 +1133,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast('Failed to delete sheet', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error deleting sheet', 'error');
     }
   };
@@ -1186,7 +1173,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to save expense', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error logging expense', 'error');
     }
   };
@@ -1231,7 +1218,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to update expense', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error saving changes', 'error');
     }
   };
@@ -1256,7 +1243,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast('Failed to remove expense', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error removing expense', 'error');
     }
   };
@@ -1296,7 +1283,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to save income', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error logging income', 'error');
     }
   };
@@ -1341,7 +1328,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to update income', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error saving changes', 'error');
     }
   };
@@ -1366,7 +1353,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast('Failed to remove income', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error removing income', 'error');
     }
   };
@@ -1431,7 +1418,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to save loan record', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error saving loan record', 'error');
     }
   };
@@ -1487,7 +1474,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to update loan record', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error saving changes', 'error');
     }
   };
@@ -1512,7 +1499,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast('Failed to remove loan record', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error removing loan record', 'error');
     }
   };
@@ -1559,7 +1546,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
         setMonths(previousMonths);
         showToast(data.error || 'Failed to toggle loan status', 'error');
       }
-    } catch (err) {
+    } catch {
       // Rollback on error
       setMonths(previousMonths);
       showToast('Error updating loan status', 'error');
@@ -1606,7 +1593,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
         setMonths(prevMonths);
         showToast(data.error || 'Failed to log borrowed debt', 'error');
       }
-    } catch (err) {
+    } catch {
       setMonths(prevMonths);
       showToast('Error logging borrowed debt', 'error');
     }
@@ -1647,7 +1634,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
         setMonths(prevMonths);
         showToast(data.error || 'Failed to update debt status', 'error');
       }
-    } catch (err) {
+    } catch {
       setMonths(prevMonths);
       showToast('Error updating debt status', 'error');
     }
@@ -1675,7 +1662,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
         setMonths(prevMonths);
         showToast(data.error || 'Failed to delete borrowed debt', 'error');
       }
-    } catch (err) {
+    } catch {
       setMonths(prevMonths);
       showToast('Error deleting borrowed debt', 'error');
     }
@@ -1717,7 +1704,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
         setMonths(prevMonths);
         showToast(data.error || 'Failed to add potential addon', 'error');
       }
-    } catch (err) {
+    } catch {
       setMonths(prevMonths);
       showToast('Error adding potential addon', 'error');
     }
@@ -1774,7 +1761,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
         setMonths(prevMonths);
         showToast(data.error || 'Failed to realize potential addon', 'error');
       }
-    } catch (err) {
+    } catch {
       setMonths(prevMonths);
       showToast('Error processing realized addon', 'error');
     }
@@ -1801,7 +1788,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
         setMonths(prevMonths);
         showToast(data.error || 'Failed to remove potential addon', 'error');
       }
-    } catch (err) {
+    } catch {
       setMonths(prevMonths);
       showToast('Error removing potential addon', 'error');
     }
@@ -1819,17 +1806,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
     setIsEditLoanOpen(true);
   };
 
-  const handleCopyReminder = (loan: IWalletLoan) => {
-    const loanDateFormatted = new Date(loan.date).toLocaleDateString();
-    const reminderText = `Salam ${loan.personName} bhai, hope you are well! Just a gentle reminder regarding the ৳${loan.amount.toLocaleString()} lent on ${loanDateFormatted}. Please let me know whenever convenient. Thanks!`;
-    
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(reminderText);
-      showToast(`Reminder copied to clipboard for ${loan.personName}!`, 'success');
-    } else {
-      showToast(`Reminder message: "${reminderText}"`, 'info');
-    }
-  };
 
   const handleOpenWhatsApp = (loan: IWalletLoan) => {
     const loanDateFormatted = new Date(loan.date).toLocaleDateString();
@@ -1907,55 +1883,8 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   };
 
   // 📥 Export Ledger to CSV
-  const exportWalletCSV = () => {
-    if (months.length === 0) {
-      showToast('No wallet data available to export', 'error');
-      return;
-    }
-    const headers = ['Month', 'Base Salary', 'Add-on', 'Bonus', 'Total Income', 'Total Expense', 'Net Savings', 'Savings Rate %'];
-    const rows = months.map(m => {
-      const inc = getIncomeTotal(m);
-      const exp = getExpenseTotal(m);
-      const net = inc - exp;
-      const rate = inc > 0 ? ((net / inc) * 100).toFixed(1) : '0';
-      return [
-        `"${m.monthName}"`,
-        m.salary,
-        m.addon,
-        m.bonus,
-        inc,
-        exp,
-        net,
-        `"${rate}%"`
-      ].join(',');
-    });
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Personal_Wallet_Ledger_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast('Wallet ledger exported to CSV successfully!', 'success');
-  };
 
   // 📥 Export Complete Backup to JSON
-  const exportWalletJSON = () => {
-    if (months.length === 0) {
-      showToast('No wallet data available to export', 'error');
-      return;
-    }
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(months, null, 2));
-    const link = document.createElement('a');
-    link.setAttribute('href', dataStr);
-    link.setAttribute('download', `Personal_Wallet_Backup_${new Date().toISOString().split('T')[0]}.json`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast('Wallet backup exported to JSON successfully!', 'success');
-  };
 
   // ✉️ Send Test Email Report to Inbox (mdrifayethossen@gmail.com & rifayet.cse@gmail.com)
   const handleSendTestEmailReport = async () => {
@@ -1981,7 +1910,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
           showToast(data.error || 'Failed to send email report', 'error');
         }
       }
-    } catch (err) {
+    } catch {
       showToast('Error sending email report', 'error');
     } finally {
       setSendingEmailReport(false);
@@ -2004,7 +1933,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to send Telegram push', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error sending Telegram push notification', 'error');
     } finally {
       setSendingTelegramPush(false);
@@ -2035,7 +1964,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
           showToast(data.error || 'Failed to dispatch AI advisory report', 'error');
         }
       }
-    } catch (err) {
+    } catch {
       showToast('Error pushing AI advisory notification', 'error');
     }
   };
@@ -2070,7 +1999,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to send custom broadcast', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error sending custom broadcast', 'error');
     } finally {
       setIsSendingCustomBroadcast(false);
@@ -2119,43 +2048,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   };
 
   // 🔒 Bulk Log Recurring Bills for Selected Month
-  const handleBulkLogRecurringBills = async () => {
-    if (!activeMonth) return;
-    const existingDescs = (activeMonth.expenses || []).map(e => e.description.toLowerCase());
-    const unloggedBills = recurringBills.filter(b => !existingDescs.includes(b.name.toLowerCase()));
-
-    if (unloggedBills.length === 0) {
-      showToast('All fixed recurring bills have already been logged for this month!', 'info');
-      return;
-    }
-
-    const todayStr = new Date().toISOString().split('T')[0];
-    const newExpenses: IWalletExpense[] = unloggedBills.map(b => ({
-      description: b.name,
-      amount: b.amount,
-      category: b.category,
-      date: todayStr
-    }));
-
-    const updatedExpenses = [...(activeMonth.expenses || []), ...newExpenses];
-
-    try {
-      const res = await fetch(`/api/admin/wallet/${activeMonth._id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ expenses: updatedExpenses })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        showToast(`🎉 Bulk logged ${unloggedBills.length} recurring bills for ${activeMonth.monthName}!`, 'success');
-        setMonths(prev => prev.map(m => m._id === data._id ? data : m));
-      } else {
-        showToast(data.error || 'Failed to bulk log bills', 'error');
-      }
-    } catch (err) {
-      showToast('Error bulk logging bills', 'error');
-    }
-  };
 
   // 🎯 Add or Update Savings Goal Jar (Persisted in MongoDB)
   const handleSaveGoal = async (e: React.FormEvent) => {
@@ -2175,7 +2067,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } : g);
     } else {
       const newGoal: ISavingsGoal = {
-        id: String(Date.now()),
+        id: crypto.randomUUID(),
         name: goalName,
         target: Number(goalTarget) || 0,
         current: Number(goalCurrent) || 0,
@@ -2200,7 +2092,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to update goal jar', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error saving goal jar to database', 'error');
     }
 
@@ -2234,7 +2126,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
       } else {
         showToast(data.error || 'Failed to delete goal jar', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Error deleting goal jar from database', 'error');
     }
   };
@@ -2348,10 +2240,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
     };
   };
 
-  const getLargestExpense = (m: IWalletMonthData) => {
-    if (!m.expenses || m.expenses.length === 0) return null;
-    return [...m.expenses].sort((a, b) => b.amount - a.amount)[0];
-  };
 
   // Over-budget Category Alerts
   const getOverBudgetCategories = (m: IWalletMonthData) => {
@@ -2368,13 +2256,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
   };
 
   // Get active month's category percentages
-  const activeMonthCategoryTotals = categoriesList.reduce((acc, cat) => {
-    const total = (activeMonth?.expenses || [])
-      .filter(e => e.category === cat)
-      .reduce((sum, e) => sum + e.amount, 0);
-    acc[cat] = total;
-    return acc;
-  }, {} as { [key: string]: number });
 
   // Filter Ledger client-side (instantaneous loading search & date range)
   const filteredExpenses = (activeMonth?.expenses || []).filter(e => {
@@ -2489,7 +2370,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
           <button
             onClick={() => setIsAddMonthOpen(true)}
             style={{
-              background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
+              background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)',
               color: '#fff',
               border: 'none',
               padding: '10px 18px',
@@ -2499,7 +2380,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: '0 4px 12px rgba(129, 140, 248, 0.3)'
+              boxShadow: '0 4px 12px rgba(79, 120, 255, 0.3)'
             }}
           >
             <Plus size={16} /> Add Month Sheet
@@ -2533,7 +2414,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
             <button
               onClick={() => setWalletSubTab('single')}
               style={{
-                background: walletSubTab === 'single' ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+                background: walletSubTab === 'single' ? 'rgba(79, 120, 255, 0.15)' : 'transparent',
                 border: '1px solid',
                 borderColor: walletSubTab === 'single' ? 'var(--accent-gold)' : 'var(--glass-border-light)',
                 color: walletSubTab === 'single' ? '#ffffff' : 'var(--text-secondary)',
@@ -2552,7 +2433,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
             <button
               onClick={() => setWalletSubTab('consolidated')}
               style={{
-                background: walletSubTab === 'consolidated' ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+                background: walletSubTab === 'consolidated' ? 'rgba(79, 120, 255, 0.15)' : 'transparent',
                 border: '1px solid',
                 borderColor: walletSubTab === 'consolidated' ? 'var(--accent-gold)' : 'var(--glass-border-light)',
                 color: walletSubTab === 'consolidated' ? '#ffffff' : 'var(--text-secondary)',
@@ -2571,7 +2452,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
             <button
               onClick={() => setWalletSubTab('global_summary')}
               style={{
-                background: walletSubTab === 'global_summary' ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+                background: walletSubTab === 'global_summary' ? 'rgba(79, 120, 255, 0.15)' : 'transparent',
                 border: '1px solid',
                 borderColor: walletSubTab === 'global_summary' ? 'var(--accent-gold)' : 'var(--glass-border-light)',
                 color: walletSubTab === 'global_summary' ? '#ffffff' : 'var(--text-secondary)',
@@ -2631,7 +2512,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
             <button
               onClick={() => setWalletSubTab('ai_advisor')}
               style={{
-                background: walletSubTab === 'ai_advisor' ? 'rgba(129, 140, 248, 0.2)' : 'transparent',
+                background: walletSubTab === 'ai_advisor' ? 'rgba(79, 120, 255, 0.2)' : 'transparent',
                 border: '1px solid',
                 borderColor: walletSubTab === 'ai_advisor' ? 'var(--accent-gold)' : 'var(--glass-border-light)',
                 color: walletSubTab === 'ai_advisor' ? '#ffffff' : 'var(--text-secondary)',
@@ -2713,7 +2594,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
             <button
               onClick={() => setWalletSubTab('predictive_runway')}
               style={{
-                background: walletSubTab === 'predictive_runway' ? 'linear-gradient(135deg, rgba(129, 140, 248, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%)' : 'transparent',
+                background: walletSubTab === 'predictive_runway' ? 'linear-gradient(135deg, rgba(79, 120, 255, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%)' : 'transparent',
                 border: '1px solid',
                 borderColor: walletSubTab === 'predictive_runway' ? '#a855f7' : 'var(--glass-border-light)',
                 color: walletSubTab === 'predictive_runway' ? '#ffffff' : 'var(--text-secondary)',
@@ -2728,7 +2609,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 boxShadow: walletSubTab === 'predictive_runway' ? '0 4px 14px rgba(168, 85, 247, 0.3)' : 'none'
               }}
             >
-              <Flame size={16} style={{ color: '#c084fc' }} /> 🔮 Runway & FIRE
+              <Flame size={16} style={{ color: '#b9a3ff' }} /> 🔮 Runway & FIRE
             </button>
 
             <button
@@ -2815,9 +2696,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           setSelectedCategoryFilter('All');
                         }}
                         style={{
-                          background: isSelected ? 'rgba(129, 140, 248, 0.12)' : 'transparent',
+                          background: isSelected ? 'rgba(79, 120, 255, 0.12)' : 'transparent',
                           border: '1px solid',
-                          borderColor: isSelected ? 'rgba(129, 140, 248, 0.25)' : 'transparent',
+                          borderColor: isSelected ? 'rgba(79, 120, 255, 0.25)' : 'transparent',
                           color: isSelected ? '#ffffff' : 'var(--text-secondary)',
                           padding: '12px 14px',
                           borderRadius: '10px',
@@ -2897,7 +2778,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       <button
                         onClick={() => printMonthPDF(activeMonth)}
-                        style={{ background: 'rgba(129,140,248,0.1)', border: '1px solid rgba(129,140,248,0.2)', color: '#818cf8', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 600 }}
+                        style={{ background: 'rgba(79, 120, 255,0.1)', border: '1px solid rgba(79, 120, 255,0.2)', color: '#8fadff', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 600 }}
                       >
                         <Download size={14} /> Download PDF
                       </button>
@@ -2934,7 +2815,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       right: '-30%',
                       width: '300px',
                       height: '300px',
-                      background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, rgba(129, 140, 248, 0.08) 50%, transparent 80%)',
+                      background: 'radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, rgba(79, 120, 255, 0.08) 50%, transparent 80%)',
                       pointerEvents: 'none',
                       filter: 'blur(30px)'
                     }} />
@@ -2942,7 +2823,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', position: 'relative', zIndex: 2 }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                          <span style={{ background: 'linear-gradient(90deg, #d4af37, #f3e5ab)', color: '#0f172a', fontSize: '0.62rem', fontWeight: 900, padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                          <span style={{ background: 'linear-gradient(90deg, #3b66f5, #f3e5ab)', color: '#0f172a', fontSize: '0.62rem', fontWeight: 900, padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '1px' }}>
                             👑 PRIVATE WEALTH • EXECUTIVE ASSET CARD
                           </span>
                           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>ID: **** 3790</span>
@@ -2950,7 +2831,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>
                           Available Net Cash Balance
                         </div>
-                        <div style={{ fontSize: 'clamp(1.4rem, 4.5vw, 2.2rem)', fontWeight: 900, background: 'linear-gradient(135deg, #ffffff 0%, #d4af37 60%, #fef08a 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginTop: '4px' }}>
+                        <div style={{ fontSize: 'clamp(1.4rem, 4.5vw, 2.2rem)', fontWeight: 900, background: 'linear-gradient(135deg, #ffffff 0%, #3b66f5 60%, #fef08a 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginTop: '4px' }}>
                           {fmtVal(getSavings(activeMonth))}
                         </div>
                       </div>
@@ -3188,9 +3069,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       </div>
                     </div>
 
-                    <div style={{ background: 'rgba(7, 8, 15, 0.25)', border: '1px solid rgba(129, 140, 248, 0.2)', borderRadius: '12px', padding: '12px 10px' }}>
-                      <div style={{ fontSize: '0.68rem', color: '#818cf8', textTransform: 'uppercase', fontWeight: 700 }}>Net Liquid Savings</div>
-                      <div style={{ fontSize: 'clamp(1rem, 3vw, 1.25rem)', fontWeight: 800, color: '#818cf8', marginTop: '4px' }}>{fmtVal(getSavings(activeMonth))}</div>
+                    <div style={{ background: 'rgba(7, 8, 15, 0.25)', border: '1px solid rgba(79, 120, 255, 0.2)', borderRadius: '12px', padding: '12px 10px' }}>
+                      <div style={{ fontSize: '0.68rem', color: '#8fadff', textTransform: 'uppercase', fontWeight: 700 }}>Net Liquid Savings</div>
+                      <div style={{ fontSize: 'clamp(1rem, 3vw, 1.25rem)', fontWeight: 800, color: '#8fadff', marginTop: '4px' }}>{fmtVal(getSavings(activeMonth))}</div>
                       <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                         Rate: {getSavingsRate(activeMonth).toFixed(1)}%
                       </div>
@@ -3212,7 +3093,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                           <select
                             value={incSortBy}
-                            onChange={e => setIncSortBy(e.target.value as any)}
+                            onChange={e => setIncSortBy(e.target.value as typeof incSortBy)}
                             style={{
                               padding: '5px 10px',
                               background: 'rgba(7, 8, 15, 0.5)',
@@ -3336,7 +3217,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                     <button
                                       type="button"
                                       onClick={() => openEditIncomeItemModal(inc)}
-                                      style={{ background: 'rgba(129, 140, 248, 0.15)', border: '1px solid rgba(129, 140, 248, 0.3)', color: '#818cf8', padding: '5px 10px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                      style={{ background: 'rgba(79, 120, 255, 0.15)', border: '1px solid rgba(79, 120, 255, 0.3)', color: '#8fadff', padding: '5px 10px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                                     >
                                       <Edit size={12} /> Edit
                                     </button>
@@ -3438,7 +3319,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         />
                         <select
                           value={expenseDateRange}
-                          onChange={e => setExpenseDateRange(e.target.value as any)}
+                          onChange={e => setExpenseDateRange(e.target.value as typeof expenseDateRange)}
                           style={{
                             padding: '6px 10px',
                             background: 'rgba(7, 8, 15, 0.5)',
@@ -3469,7 +3350,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         </select>
                         <select
                           value={expSortBy}
-                          onChange={e => setExpSortBy(e.target.value as any)}
+                          onChange={e => setExpSortBy(e.target.value as typeof expSortBy)}
                           style={{
                             padding: '6px 10px',
                             background: 'rgba(7, 8, 15, 0.5)',
@@ -3602,7 +3483,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                         <button
                                           type="button"
                                           onClick={() => openEditExpenseModal(exp)}
-                                          style={{ background: 'rgba(129, 140, 248, 0.15)', border: '1px solid rgba(129, 140, 248, 0.3)', color: '#818cf8', cursor: 'pointer', padding: '5px 8px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.72rem', fontWeight: 700 }}
+                                          style={{ background: 'rgba(79, 120, 255, 0.15)', border: '1px solid rgba(79, 120, 255, 0.3)', color: '#8fadff', cursor: 'pointer', padding: '5px 8px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.72rem', fontWeight: 700 }}
                                         >
                                           <Edit size={12} /> Edit
                                         </button>
@@ -3718,10 +3599,10 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                               </div>
 
                               {/* Card 3: Total Remaining Safe Buffer */}
-                              <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+                              <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                  <span style={{ fontSize: '0.7rem', color: '#818cf8', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.5px' }}>Total Remaining Safe Buffer</span>
-                                  <ShieldCheck size={14} style={{ color: '#818cf8' }} />
+                                  <span style={{ fontSize: '0.7rem', color: '#8fadff', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.5px' }}>Total Remaining Safe Buffer</span>
+                                  <ShieldCheck size={14} style={{ color: '#8fadff' }} />
                                 </div>
                                 <div style={{ fontSize: '1.5rem', fontWeight: 900, color: totalBuffer >= 0 ? '#60a5fa' : '#ef4444', marginTop: '4px' }}>
                                   {fmtVal(totalBuffer)}
@@ -3806,11 +3687,11 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   </div>
 
                   {/* 🎯 SAVINGS JARS & WEALTH GOALS ALLOCATOR WIDGET */}
-                  <div className={styles.walletCard} style={{ background: 'rgba(7, 8, 15, 0.25)', border: '1px solid rgba(129, 140, 248, 0.25)', marginTop: '24px' }}>
+                  <div className={styles.walletCard} style={{ background: 'rgba(7, 8, 15, 0.25)', border: '1px solid rgba(79, 120, 255, 0.25)', marginTop: '24px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                       <div>
                         <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#fff' }}>
-                          <PiggyBank size={18} style={{ color: '#818cf8' }} /> Savings Goal Jars & Target Allocator
+                          <PiggyBank size={18} style={{ color: '#8fadff' }} /> Savings Goal Jars & Target Allocator
                         </h3>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                           Allocate accumulated liquid savings toward specific hardware, emergency reserves, and luxury goals.
@@ -3825,7 +3706,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           setIsGoalModalOpen(true);
                         }}
                         style={{
-                          background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
+                          background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)',
                           color: '#fff',
                           border: 'none',
                           padding: '6px 14px',
@@ -3836,7 +3717,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           display: 'flex',
                           alignItems: 'center',
                           gap: '6px',
-                          boxShadow: '0 4px 12px rgba(129, 140, 248, 0.25)'
+                          boxShadow: '0 4px 12px rgba(79, 120, 255, 0.25)'
                         }}
                       >
                         <Plus size={14} /> New Goal Jar
@@ -3879,15 +3760,15 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: '6px' }}>
-                              <span style={{ color: '#818cf8', fontWeight: 700 }}>Saved: {fmtVal(goal.current)}</span>
+                              <span style={{ color: '#8fadff', fontWeight: 700 }}>Saved: {fmtVal(goal.current)}</span>
                               <span style={{ color: 'var(--text-muted)' }}>Target: {fmtVal(goal.target)}</span>
                             </div>
 
                             <div style={{ height: '8px', background: 'rgba(255,255,255,0.06)', borderRadius: '4px', overflow: 'hidden', marginBottom: '6px' }}>
-                              <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg, #818cf8, #34d399)', borderRadius: '4px', transition: 'width 0.5s ease' }} />
+                              <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg, #8fadff, #34d399)', borderRadius: '4px', transition: 'width 0.5s ease' }} />
                             </div>
 
-                            <div style={{ textAlign: 'right', fontSize: '0.7rem', fontWeight: 800, color: pct >= 100 ? '#10b981' : '#818cf8' }}>
+                            <div style={{ textAlign: 'right', fontSize: '0.7rem', fontWeight: 800, color: pct >= 100 ? '#10b981' : '#8fadff' }}>
                               {pct >= 100 ? '🎉 GOAL ACHIEVED!' : `${pct}% Funded`}
                             </div>
                           </div>
@@ -3949,7 +3830,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                           <div style={{ background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(255,255,255,0.04)', borderRadius: '10px', padding: '12px' }}>
                             <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700 }}>Current Reserve Level</div>
-                            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#818cf8', marginTop: '4px' }}>{fmtVal(currentSavings)}</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#8fadff', marginTop: '4px' }}>{fmtVal(currentSavings)}</div>
                             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>{pctAchieved}% of {emergencyMonthsTarget}-month buffer funded</div>
                           </div>
 
@@ -4060,7 +3941,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         value={loanSearchQuery}
                         onChange={(e) => setLoanSearchQuery(e.target.value)}
                         style={{
-                          background: '#07070b',
+                          background: '#0a101d',
                           border: '1px solid rgba(255,255,255,0.08)',
                           borderRadius: '6px',
                           padding: '6px 12px'
@@ -4109,7 +3990,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                             <div style={{ fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                               {loan.personName}
                                               {loan.isCarriedOver && (
-                                                <span style={{ fontSize: '0.64rem', background: 'rgba(129, 140, 248, 0.15)', color: '#a5b4fc', border: '1px solid rgba(129, 140, 248, 0.3)', padding: '1px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                                                <span style={{ fontSize: '0.64rem', background: 'rgba(79, 120, 255, 0.15)', color: '#b4c7ff', border: '1px solid rgba(79, 120, 255, 0.3)', padding: '1px 6px', borderRadius: '4px', fontWeight: 600 }}>
                                                   🔄 Carried Over {loan.originalMonthName ? `(${loan.originalMonthName})` : ''}
                                                 </span>
                                               )}
@@ -4296,7 +4177,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                       )}
                                       <button
                                         onClick={() => openEditLoanModal(loan)}
-                                        style={{ background: 'rgba(129, 140, 248, 0.15)', border: '1px solid rgba(129, 140, 248, 0.3)', color: '#818cf8', padding: '5px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}
+                                        style={{ background: 'rgba(79, 120, 255, 0.15)', border: '1px solid rgba(79, 120, 255, 0.3)', color: '#8fadff', padding: '5px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}
                                       >
                                         <Edit size={12} /> Edit
                                       </button>
@@ -4401,7 +4282,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         value={borrowedSearchQuery}
                         onChange={(e) => setBorrowedSearchQuery(e.target.value)}
                         style={{
-                          background: '#07070b',
+                          background: '#0a101d',
                           border: '1px solid rgba(255,255,255,0.08)',
                           borderRadius: '6px',
                           padding: '6px 12px',
@@ -4775,15 +4656,15 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       </div>
                     </div>
 
-                    <div style={{ background: 'linear-gradient(135deg, rgba(129, 140, 248, 0.15) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(129, 140, 248, 0.3)', borderRadius: '14px', padding: '18px' }}>
+                    <div style={{ background: 'linear-gradient(135deg, rgba(79, 120, 255, 0.15) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(79, 120, 255, 0.3)', borderRadius: '14px', padding: '18px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                        <TrendingUp size={20} style={{ color: '#818cf8' }} />
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <TrendingUp size={20} style={{ color: '#8fadff' }} />
+                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#8fadff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                           🔥 Highest Savings Rate
                         </span>
                       </div>
                       <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{topSavingsRateMonth?.monthName || 'N/A'}</div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#818cf8', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#8fadff', marginTop: '4px' }}>
                         Savings Rate: {getSavingsRate(topSavingsRateMonth).toFixed(1)}%
                       </div>
                     </div>
@@ -4810,12 +4691,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 const maxCatSpent = Math.max(1, ...Object.values(catTotals));
 
                 return (
-                  <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+                  <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                       <div>
-                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Dynamic Capital Analytics</span>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#8fadff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Dynamic Capital Analytics</span>
                         <h3 style={{ margin: '2px 0 0', fontSize: '1.3rem', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Zap size={20} style={{ color: '#818cf8' }} /> Financial Runway & Lifetime Outlay Engine
+                          <Zap size={20} style={{ color: '#8fadff' }} /> Financial Runway & Lifetime Outlay Engine
                         </h3>
                       </div>
                       <span style={{ fontSize: '0.75rem', background: 'rgba(52, 211, 153, 0.15)', color: '#34d399', padding: '4px 12px', borderRadius: '20px', fontWeight: 800, border: '1px solid rgba(52, 211, 153, 0.3)' }}>
@@ -4838,7 +4719,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                       <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Lifetime Gross Savings</div>
-                        <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#818cf8', marginTop: '2px' }}>{fmtVal(globalGrossSavings)}</div>
+                        <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#8fadff', marginTop: '2px' }}>{fmtVal(globalGrossSavings)}</div>
                         <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>{globalSavingsRate.toFixed(1)}% Overall Rate</div>
                       </div>
 
@@ -4858,7 +4739,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         {Object.entries(catTotals).map(([cat, total]) => {
                           const pct = globalTotalSpent > 0 ? ((total / globalTotalSpent) * 100).toFixed(1) : '0';
                           const barWidth = Math.min(100, Math.round((total / maxCatSpent) * 100));
-                          const catColor = categoryColors[cat] || '#818cf8';
+                          const catColor = categoryColors[cat] || '#8fadff';
                           return (
                             <div key={cat} style={{ background: 'rgba(7, 8, 15, 0.4)', padding: '10px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>
@@ -4894,17 +4775,17 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 const retentionScore = lifetimeIncome > 0 ? Math.round((globalTotalSavings / lifetimeIncome) * 100) : 0;
 
                 return (
-                  <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.4) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+                  <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.4) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                       <div>
                         <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#fff' }}>
-                          <Gauge size={18} style={{ color: '#818cf8' }} /> Seasonality & Wealth Momentum Algorithm Radar
+                          <Gauge size={18} style={{ color: '#8fadff' }} /> Seasonality & Wealth Momentum Algorithm Radar
                         </h3>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                           Calculated via 3-month rolling average & capital volatility variance algorithm
                         </span>
                       </div>
-                      <span style={{ fontSize: '0.75rem', background: 'rgba(129, 140, 248, 0.15)', color: '#818cf8', border: '1px solid rgba(129, 140, 248, 0.3)', padding: '4px 12px', borderRadius: '20px', fontWeight: 700 }}>
+                      <span style={{ fontSize: '0.75rem', background: 'rgba(79, 120, 255, 0.15)', color: '#8fadff', border: '1px solid rgba(79, 120, 255, 0.3)', padding: '4px 12px', borderRadius: '20px', fontWeight: 700 }}>
                         {volatilityLevel}
                       </span>
                     </div>
@@ -4964,7 +4845,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                               setSelectedMonthId(m._id);
                               setWalletSubTab('single');
                             }}
-                            style={{ background: 'rgba(129, 140, 248, 0.15)', border: '1px solid rgba(129, 140, 248, 0.3)', color: '#818cf8', padding: '3px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer' }}
+                            style={{ background: 'rgba(79, 120, 255, 0.15)', border: '1px solid rgba(79, 120, 255, 0.3)', color: '#8fadff', padding: '3px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer' }}
                           >
                             View Sheet
                           </button>
@@ -4992,7 +4873,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                         {/* Footer Savings Pill */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.04)', fontSize: '0.75rem' }}>
-                          <span style={{ color: '#818cf8', fontWeight: 700 }}>Net: {fmtVal(sav)}</span>
+                          <span style={{ color: '#8fadff', fontWeight: 700 }}>Net: {fmtVal(sav)}</span>
                           <span style={{ background: 'rgba(212, 175, 55, 0.12)', color: 'var(--accent-gold)', border: '1px solid rgba(212, 175, 55, 0.25)', padding: '1px 6px', borderRadius: '4px', fontWeight: 800, fontSize: '0.68rem' }}>
                             {sRate}% Saved
                           </span>
@@ -5033,7 +4914,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <button
                       onClick={printGlobalPDF}
                       style={{
-                        background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
+                        background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)',
                         color: '#fff',
                         border: 'none',
                         padding: '10px 18px',
@@ -5043,7 +4924,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
-                        boxShadow: '0 4px 12px rgba(129, 140, 248, 0.3)'
+                        boxShadow: '0 4px 12px rgba(79, 120, 255, 0.3)'
                       }}
                     >
                       <Download size={16} /> Download Consolidated PDF
@@ -5071,7 +4952,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   />
                   <select
                     value={consolidatedSortBy}
-                    onChange={e => setConsolidatedSortBy(e.target.value as any)}
+                    onChange={e => setConsolidatedSortBy(e.target.value as typeof consolidatedSortBy)}
                     style={{
                       padding: '8px 12px',
                       background: 'rgba(7, 8, 15, 0.4)',
@@ -5137,7 +5018,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                     setSelectedMonthId(m._id);
                                     setWalletSubTab('single');
                                   }}
-                                  style={{ background: 'transparent', border: 'none', color: '#818cf8', cursor: 'pointer', fontWeight: 700, fontSize: '0.88rem', padding: 0, textDecoration: 'underline' }}
+                                  style={{ background: 'transparent', border: 'none', color: '#8fadff', cursor: 'pointer', fontWeight: 700, fontSize: '0.88rem', padding: 0, textDecoration: 'underline' }}
                                   title="Click to view detailed month sheet"
                                 >
                                   {m.monthName}
@@ -5180,7 +5061,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                       setSelectedMonthId(m._id);
                                       setWalletSubTab('single');
                                     }}
-                                    style={{ background: 'rgba(129, 140, 248, 0.15)', border: '1px solid rgba(129, 140, 248, 0.3)', color: '#818cf8', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }}
+                                    style={{ background: 'rgba(79, 120, 255, 0.15)', border: '1px solid rgba(79, 120, 255, 0.3)', color: '#8fadff', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }}
                                   >
                                     Open Sheet
                                   </button>
@@ -5214,7 +5095,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   </h2>
                   <button
                     onClick={printGlobalPDF}
-                    style={{ background: 'rgba(129,140,248,0.1)', border: '1px solid rgba(129,140,248,0.2)', color: '#818cf8', padding: '8px 14px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 600 }}
+                    style={{ background: 'rgba(79, 120, 255,0.1)', border: '1px solid rgba(79, 120, 255,0.2)', color: '#8fadff', padding: '8px 14px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 600 }}
                   >
                     <Download size={14} /> Download Portfolio PDF
                   </button>
@@ -5224,7 +5105,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 {(() => {
                   const mlPred = predictNextMonthML();
                   return (
-                    <div style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(192, 132, 252, 0.08) 100%)', border: '1px solid rgba(129, 140, 248, 0.3)', borderRadius: '14px', padding: '18px', marginBottom: '24px' }}>
+                    <div style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(192, 132, 252, 0.08) 100%)', border: '1px solid rgba(79, 120, 255, 0.3)', borderRadius: '14px', padding: '18px', marginBottom: '24px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                         <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                           🤖 Machine Learning Financial Forecasting Engine (OLS Trend Predictor)
@@ -5274,9 +5155,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fbbf24', marginTop: '6px' }}>{fmtVal(globalActiveLoans)}</div>
                     <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '4px' }}>Recovered: {fmtVal(globalReturnedLoans)}</div>
                   </div>
-                  <div style={{ background: 'rgba(7, 8, 15, 0.4)', border: '1px solid rgba(129, 140, 248, 0.2)', borderRadius: '12px', padding: '16px' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#818cf8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>Net Liquid Savings</span>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#818cf8', marginTop: '6px' }}>{fmtVal(globalTotalSavings)}</div>
+                  <div style={{ background: 'rgba(7, 8, 15, 0.4)', border: '1px solid rgba(79, 120, 255, 0.2)', borderRadius: '12px', padding: '16px' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#8fadff', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>Net Liquid Savings</span>
+                    <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#8fadff', marginTop: '6px' }}>{fmtVal(globalTotalSavings)}</div>
                     <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '4px' }}>Gross: {fmtVal(globalGrossSavings)} • Rate: {globalSavingsRate.toFixed(1)}%</div>
                   </div>
                 </div>
@@ -5288,7 +5169,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   const lockedPct = globalGrossSavings > 0 ? Math.min(100, Math.round((globalActiveLoans / globalGrossSavings) * 100)) : 0;
 
                   return (
-                    <div style={{ background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(129, 140, 248, 0.2)', borderRadius: '12px', padding: '16px 20px', marginBottom: '20px' }}>
+                    <div style={{ background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(79, 120, 255, 0.2)', borderRadius: '12px', padding: '16px 20px', marginBottom: '20px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
                         <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <HandCoins size={18} style={{ color: '#fbbf24' }} /> Lifetime Debt Recovery & Liquidity Visual Hub
@@ -5312,10 +5193,10 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         <div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                             <span>Capital at Risk (Savings Locked in Loans)</span>
-                            <span style={{ color: lockedPct > 30 ? '#f87171' : '#818cf8' }}>{lockedPct}%</span>
+                            <span style={{ color: lockedPct > 30 ? '#f87171' : '#8fadff' }}>{lockedPct}%</span>
                           </div>
                           <div style={{ height: '8px', background: 'rgba(255,255,255,0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                            <div style={{ height: '100%', width: `${lockedPct}%`, background: 'linear-gradient(90deg, #818cf8, #ef4444)', borderRadius: '4px', transition: 'width 0.6s ease' }} />
+                            <div style={{ height: '100%', width: `${lockedPct}%`, background: 'linear-gradient(90deg, #8fadff, #ef4444)', borderRadius: '4px', transition: 'width 0.6s ease' }} />
                           </div>
                         </div>
                       </div>
@@ -5441,7 +5322,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                       <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Revenue vs Spending Trend</span>
                       <div style={{ display: 'flex', gap: '12px', fontSize: '0.7rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: 6, height: 6, background: '#818cf8', borderRadius: 2 }} /> Income</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: 6, height: 6, background: '#8fadff', borderRadius: 2 }} /> Income</div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: 6, height: 6, background: '#f44336', borderRadius: 2 }} /> Expenses</div>
                       </div>
                     </div>
@@ -5475,7 +5356,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           
                           return (
                             <g key={m._id}>
-                              <rect x={startX} y={150 - incHeight} width="10" height={Math.max(incHeight, 2)} fill="#818cf8" rx="2" />
+                              <rect x={startX} y={150 - incHeight} width="10" height={Math.max(incHeight, 2)} fill="#8fadff" rx="2" />
                               <rect x={startX + 12} y={150 - expHeight} width="10" height={Math.max(expHeight, 2)} fill="#f44336" rx="2" />
                               <text x={startX + 11} y="165" fill="var(--text-secondary)" fontSize="8" textAnchor="middle">
                                 {m.monthName.split(' ')[0].slice(0, 3)}
@@ -5607,7 +5488,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                 {/* 🔮 FUTURE WEALTH PLANNING & FIRE SIMULATOR HUB */}
                 {(() => {
-                  const avgMonthlyIncome = months.length > 0 ? globalTotalIncome / months.length : 0;
                   const avgMonthlyExpense = months.length > 0 ? globalTotalSpent / months.length : 0;
                   const avgMonthlySavings = months.length > 0 ? globalTotalSavings / months.length : 0;
                   
@@ -5620,12 +5500,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   const fireProgressPct = fireTarget > 0 ? Math.min(100, Math.round((globalTotalSavings / fireTarget) * 100)) : 0;
 
                   return (
-                    <div style={{ marginTop: '24px', background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(129, 140, 248, 0.25)', borderRadius: '16px', padding: '20px' }}>
+                    <div style={{ marginTop: '24px', background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(79, 120, 255, 0.25)', borderRadius: '16px', padding: '20px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                         <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <TrendingUp size={18} style={{ color: '#818cf8' }} /> Future Wealth Planning & Financial Independence (FIRE) Engine
+                          <TrendingUp size={18} style={{ color: '#8fadff' }} /> Future Wealth Planning & Financial Independence (FIRE) Engine
                         </h4>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(129, 140, 248, 0.15)', color: '#818cf8', border: '1px solid rgba(129, 140, 248, 0.3)', padding: '3px 10px', borderRadius: '20px', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.75rem', background: 'rgba(79, 120, 255, 0.15)', color: '#8fadff', border: '1px solid rgba(79, 120, 255, 0.3)', padding: '3px 10px', borderRadius: '20px', fontWeight: 700 }}>
                           Avg Net Savings: ৳{Math.round(avgMonthlySavings).toLocaleString()}/mo
                         </span>
                       </div>
@@ -5663,10 +5543,10 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       <div style={{ background: 'rgba(7, 8, 15, 0.3)', border: '1px solid rgba(255,255,255,0.03)', borderRadius: '10px', padding: '14px 16px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', marginBottom: '6px' }}>
                           <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Financial Independence (FIRE) Progress (Target: ৳{Math.round(fireTarget).toLocaleString()})</span>
-                          <span style={{ fontWeight: 800, color: '#818cf8' }}>{fireProgressPct}% Achieved</span>
+                          <span style={{ fontWeight: 800, color: '#8fadff' }}>{fireProgressPct}% Achieved</span>
                         </div>
                         <div style={{ height: '8px', width: '100%', background: 'rgba(255,255,255,0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                          <div style={{ height: '100%', width: `${fireProgressPct}%`, background: 'linear-gradient(90deg, #6366f1, #c084fc)', borderRadius: '4px', transition: 'width 0.6s ease' }} />
+                          <div style={{ height: '100%', width: `${fireProgressPct}%`, background: 'linear-gradient(90deg, #3b66f5, #b9a3ff)', borderRadius: '4px', transition: 'width 0.6s ease' }} />
                         </div>
                       </div>
                     </div>
@@ -5716,7 +5596,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                           <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
                             <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700 }}>Lifetime Net Margin</span>
-                            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#c084fc', marginTop: '4px' }}>
+                            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#b9a3ff', marginTop: '4px' }}>
                               {globalTotalIncome > 0 ? ((globalTotalSavings / globalTotalIncome) * 100).toFixed(1) : 0}%
                             </div>
                             <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Overall wealth retention efficiency</span>
@@ -5731,12 +5611,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <div style={{ marginTop: '24px', background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '20px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                     <div>
-                      <span style={{ fontSize: '0.72rem', color: '#818cf8', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '1px' }}>Global Performance Ledger</span>
+                      <span style={{ fontSize: '0.72rem', color: '#8fadff', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '1px' }}>Global Performance Ledger</span>
                       <h3 style={{ margin: '4px 0 0', fontSize: '1.3rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Building2 size={20} style={{ color: '#818cf8' }} /> Global Monthly Performance & Financial Health Matrix Table
+                        <Building2 size={20} style={{ color: '#8fadff' }} /> Global Monthly Performance & Financial Health Matrix Table
                       </h3>
                     </div>
-                    <span style={{ fontSize: '0.75rem', background: 'rgba(129, 140, 248, 0.15)', color: '#818cf8', padding: '4px 12px', borderRadius: '20px', fontWeight: 800, border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+                    <span style={{ fontSize: '0.75rem', background: 'rgba(79, 120, 255, 0.15)', color: '#8fadff', padding: '4px 12px', borderRadius: '20px', fontWeight: 800, border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                       ALL {months.length} PERIODS AUDITED
                     </span>
                   </div>
@@ -5783,7 +5663,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                     setSelectedWeeklyAnalyticsMonthId(m._id);
                                     setWalletSubTab('analytics');
                                   }}
-                                  style={{ background: 'rgba(129, 140, 248, 0.15)', color: '#818cf8', border: '1px solid rgba(129, 140, 248, 0.3)', padding: '4px 10px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                                  style={{ background: 'rgba(79, 120, 255, 0.15)', color: '#8fadff', border: '1px solid rgba(79, 120, 255, 0.3)', padding: '4px 10px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
                                 >
                                   👁️ Audit Analytics
                                 </button>
@@ -5847,8 +5727,8 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 </div>
 
                 {/* AI Smart Advice Card */}
-                <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(129, 140, 248, 0.08) 0%, rgba(15, 23, 42, 0.4) 100%)', border: '1px solid rgba(129, 140, 248, 0.2)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px', color: '#818cf8', fontWeight: 700, fontSize: '0.9rem' }}>
+                <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(79, 120, 255, 0.08) 0%, rgba(15, 23, 42, 0.4) 100%)', border: '1px solid rgba(79, 120, 255, 0.2)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px', color: '#8fadff', fontWeight: 700, fontSize: '0.9rem' }}>
                     <Sparkles size={18} /> Automated AI Wealth Advisor
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -6042,9 +5922,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(168, 85, 247, 0.25)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                   <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Calendar size={20} style={{ color: '#c084fc' }} /> Weekend vs. Weekday Impulse Spending Anomaly Detector
+                    <Calendar size={20} style={{ color: '#b9a3ff' }} /> Weekend vs. Weekday Impulse Spending Anomaly Detector
                   </h3>
-                  <span style={{ fontSize: '0.72rem', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', background: 'rgba(168, 85, 247, 0.15)', color: '#b9a3ff', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>
                     BEHAVIORAL AUDIT
                   </span>
                 </div>
@@ -6085,8 +5965,8 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         </div>
 
                         <div style={{ background: 'rgba(7, 8, 15, 0.4)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#c084fc', textTransform: 'uppercase', fontWeight: 700 }}>Weekend Spend Ratio</span>
-                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#c084fc', marginTop: '4px' }}>{fmtVal(weekendTotal)}</div>
+                          <span style={{ fontSize: '0.7rem', color: '#b9a3ff', textTransform: 'uppercase', fontWeight: 700 }}>Weekend Spend Ratio</span>
+                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#b9a3ff', marginTop: '4px' }}>{fmtVal(weekendTotal)}</div>
                           <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{weekendPct}% of total expenses (Fri & Sat)</span>
                         </div>
 
@@ -6110,11 +5990,11 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                             return (
                               <div key={day} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
-                                <div style={{ fontSize: '0.62rem', fontWeight: 800, color: isWeekend ? '#c084fc' : 'var(--text-muted)', marginBottom: '3px' }}>
+                                <div style={{ fontSize: '0.62rem', fontWeight: 800, color: isWeekend ? '#b9a3ff' : 'var(--text-muted)', marginBottom: '3px' }}>
                                   {val > 0 ? fmtVal(val) : '৳0'}
                                 </div>
-                                <div style={{ width: '100%', height: `${Math.max(8, hPct)}%`, background: isWeekend ? 'linear-gradient(180deg, #c084fc 0%, #7e22ce 100%)' : 'linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%)', borderRadius: '4px 4px 0 0' }} />
-                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: isWeekend ? '#c084fc' : '#fff', marginTop: '6px' }}>{day}</span>
+                                <div style={{ width: '100%', height: `${Math.max(8, hPct)}%`, background: isWeekend ? 'linear-gradient(180deg, #b9a3ff 0%, #7e22ce 100%)' : 'linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%)', borderRadius: '4px 4px 0 0' }} />
+                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: isWeekend ? '#b9a3ff' : '#fff', marginTop: '6px' }}>{day}</span>
                               </div>
                             );
                           })}
@@ -6168,9 +6048,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{fmtVal(totalSalary)} lifetime salary</span>
                         </div>
 
-                        <div style={{ background: 'rgba(7, 8, 15, 0.4)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#818cf8', textTransform: 'uppercase', fontWeight: 700 }}>Tech Freelance Inflow</span>
-                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#818cf8', marginTop: '4px' }}>{freelancePct}%</div>
+                        <div style={{ background: 'rgba(7, 8, 15, 0.4)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
+                          <span style={{ fontSize: '0.7rem', color: '#8fadff', textTransform: 'uppercase', fontWeight: 700 }}>Tech Freelance Inflow</span>
+                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#8fadff', marginTop: '4px' }}>{freelancePct}%</div>
                           <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{fmtVal(totalFreelance)} freelance revenue</span>
                         </div>
 
@@ -6190,12 +6070,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         </div>
                         <div style={{ height: '10px', background: 'rgba(255,255,255,0.06)', borderRadius: '5px', overflow: 'hidden', display: 'flex' }}>
                           <div title={`Salary: ${salaryPct}%`} style={{ width: `${salaryPct}%`, background: '#10b981', height: '100%' }} />
-                          <div title={`Freelance: ${freelancePct}%`} style={{ width: `${freelancePct}%`, background: '#818cf8', height: '100%' }} />
+                          <div title={`Freelance: ${freelancePct}%`} style={{ width: `${freelancePct}%`, background: '#8fadff', height: '100%' }} />
                           <div title={`Bonus & Addons: ${addonPct}%`} style={{ width: `${addonPct}%`, background: '#f59e0b', height: '100%' }} />
                         </div>
                         <div style={{ display: 'flex', gap: '16px', fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '8px', flexWrap: 'wrap' }}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: 8, height: 8, background: '#10b981', borderRadius: '50%' }} /> Primary Salary ({salaryPct}%)</span>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: 8, height: 8, background: '#818cf8', borderRadius: '50%' }} /> Tech Freelance ({freelancePct}%)</span>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: 8, height: 8, background: '#8fadff', borderRadius: '50%' }} /> Tech Freelance ({freelancePct}%)</span>
                           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: 8, height: 8, background: '#f59e0b', borderRadius: '50%' }} /> Bonus & Addons ({addonPct}%)</span>
                         </div>
                       </div>
@@ -6205,12 +6085,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               </div>
 
               {/* ⚡ NEW PREMIUM FEATURE 3: Monthly Savings Rate Heatmap Matrix */}
-              <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%)', border: '1px solid rgba(129, 140, 248, 0.25)' }}>
+              <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%)', border: '1px solid rgba(79, 120, 255, 0.25)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                   <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <BarChart3 size={20} style={{ color: '#818cf8' }} /> Monthly Savings Margin Heatmap & Efficiency Grid
+                    <BarChart3 size={20} style={{ color: '#8fadff' }} /> Monthly Savings Margin Heatmap & Efficiency Grid
                   </h3>
-                  <span style={{ fontSize: '0.72rem', background: 'rgba(129, 140, 248, 0.15)', color: '#818cf8', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', background: 'rgba(79, 120, 255, 0.15)', color: '#8fadff', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>
                     HEATMAP AUDIT
                   </span>
                 </div>
@@ -6429,7 +6309,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       <div className={styles.grid4} style={{ gap: '12px' }}>
                         {weeksData.map((w, idx) => {
                           const isPeak = w.spent === peakWeekAmt && w.spent > 0;
-                          const barColor = isPeak ? '#f472b6' : idx === 0 ? '#60a5fa' : idx === 1 ? '#818cf8' : idx === 2 ? '#fbbf24' : '#34d399';
+                          const barColor = isPeak ? '#f472b6' : idx === 0 ? '#60a5fa' : idx === 1 ? '#8fadff' : idx === 2 ? '#fbbf24' : '#34d399';
                           const hPct = (w.spent / maxWeekSpent) * 100;
 
                           return (
@@ -6494,7 +6374,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                             <div>
                               <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#fff' }}>{item.description}</div>
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                                Category: <span style={{ color: '#818cf8', fontWeight: 700 }}>{item.category}</span> | Period: {item.monthName} | Date: {new Date(item.date).toISOString().split('T')[0]}
+                                Category: <span style={{ color: '#8fadff', fontWeight: 700 }}>{item.category}</span> | Period: {item.monthName} | Date: {new Date(item.date).toISOString().split('T')[0]}
                               </div>
                             </div>
                           </div>
@@ -6548,7 +6428,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
                   <div>
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Cumulative Liquid Savings</span>
-                    <div style={{ fontSize: '1rem', fontWeight: 700, color: '#818cf8' }}>
+                    <div style={{ fontSize: '1rem', fontWeight: 700, color: '#8fadff' }}>
                       {fmtVal(months.reduce((acc, m) => acc + (getIncomeTotal(m) - getExpenseTotal(m)), 0))}
                     </div>
                   </div>
@@ -6596,12 +6476,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               {/* Assets Portfolio List */}
               <div className={styles.walletCard}>
                 <h3 style={{ margin: '0 0 20px', fontSize: '1.1rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Briefcase size={20} style={{ color: '#818cf8' }} /> Asset Allocation Vault
+                  <Briefcase size={20} style={{ color: '#8fadff' }} /> Asset Allocation Vault
                 </h3>
 
                 {assets.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '36px 16px', background: 'rgba(15, 23, 42, 0.4)', borderRadius: '12px', border: '1px dashed rgba(129, 140, 248, 0.3)' }}>
-                    <Briefcase size={38} style={{ color: '#818cf8', marginBottom: '12px' }} />
+                  <div style={{ textAlign: 'center', padding: '36px 16px', background: 'rgba(15, 23, 42, 0.4)', borderRadius: '12px', border: '1px dashed rgba(79, 120, 255, 0.3)' }}>
+                    <Briefcase size={38} style={{ color: '#8fadff', marginBottom: '12px' }} />
                     <h4 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 800, color: '#fff' }}>No Assets Saved in Vault</h4>
                     <p style={{ margin: '0 0 16px', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Add your bank deposits, gadgets, liquid cash reserves, or investments to dynamically compute your total net worth portfolio.
@@ -6626,7 +6506,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       <div key={asset.id || asset._id} className={styles.assetCardItem}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
                           <div>
-                            <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: 'rgba(129, 140, 248, 0.15)', border: '1px solid rgba(129, 140, 248, 0.3)', borderRadius: '4px', color: '#818cf8', fontWeight: 700 }}>
+                            <span style={{ fontSize: '0.7rem', padding: '2px 8px', background: 'rgba(79, 120, 255, 0.15)', border: '1px solid rgba(79, 120, 255, 0.3)', borderRadius: '4px', color: '#8fadff', fontWeight: 700 }}>
                               {asset.category}
                             </span>
                             <h4 style={{ margin: '8px 0 0', fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>{asset.name}</h4>
@@ -6641,7 +6521,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                 setAssetGrowthRate(String(asset.growthRate || 0));
                                 setIsAssetModalOpen(true);
                               }}
-                              style={{ background: 'transparent', border: 'none', color: '#818cf8', cursor: 'pointer', padding: '4px' }}
+                              style={{ background: 'transparent', border: 'none', color: '#8fadff', cursor: 'pointer', padding: '4px' }}
                             >
                               <Edit size={14} />
                             </button>
@@ -6675,7 +6555,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
               {/* Header HUD */}
-              <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(129, 140, 248, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%)', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+              <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(79, 120, 255, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%)', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
@@ -6699,7 +6579,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <button
                       onClick={() => handlePushAiAdvisory('all', 'all')}
                       style={{
-                        background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
+                        background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)',
                         color: '#fff',
                         border: 'none',
                         padding: '10px 16px',
@@ -6710,7 +6590,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         alignItems: 'center',
                         gap: '6px',
                         fontSize: '0.82rem',
-                        boxShadow: '0 4px 12px rgba(129, 140, 248, 0.3)'
+                        boxShadow: '0 4px 12px rgba(79, 120, 255, 0.3)'
                       }}
                     >
                       <Zap size={15} /> 🚀 Dispatch All 5 Slots Now
@@ -6733,12 +6613,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   </div>
 
                   <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#818cf8' }}>🕒 3:00 PM BST</div>
+                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#8fadff' }}>🕒 3:00 PM BST</div>
                     <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#fff', marginTop: '2px' }}>Mid-Day Pace</div>
                     <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>Category Caps Warning</span>
                     <button
                       onClick={() => handlePushAiAdvisory('all', '3pm')}
-                      style={{ marginTop: '8px', width: '100%', background: 'rgba(129, 140, 248, 0.15)', color: '#818cf8', border: '1px solid rgba(129, 140, 248, 0.3)', padding: '4px', borderRadius: '6px', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}
+                      style={{ marginTop: '8px', width: '100%', background: 'rgba(79, 120, 255, 0.15)', color: '#8fadff', border: '1px solid rgba(79, 120, 255, 0.3)', padding: '4px', borderRadius: '6px', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}
                     >
                       Test 3 PM
                     </button>
@@ -6769,12 +6649,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   </div>
 
                   <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#c084fc' }}>🕛 11:30 PM BST</div>
+                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#b9a3ff' }}>🕛 11:30 PM BST</div>
                     <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#fff', marginTop: '2px' }}>Smart Analytics</div>
                     <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>Day-End Chart Infographic</span>
                     <button
                       onClick={() => handlePushAiAdvisory('all', '11pm')}
-                      style={{ marginTop: '8px', width: '100%', background: 'rgba(192, 132, 252, 0.15)', color: '#c084fc', border: '1px solid rgba(192, 132, 252, 0.3)', padding: '4px', borderRadius: '6px', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}
+                      style={{ marginTop: '8px', width: '100%', background: 'rgba(192, 132, 252, 0.15)', color: '#b9a3ff', border: '1px solid rgba(192, 132, 252, 0.3)', padding: '4px', borderRadius: '6px', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}
                     >
                       Test 11:30 PM
                     </button>
@@ -6849,11 +6729,11 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       </div>
 
                       {/* Card 3: Financial Health Rating */}
-                      <div className={styles.walletCard} style={{ background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
-                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#818cf8', textTransform: 'uppercase' }}>
+                      <div className={styles.walletCard} style={{ background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#8fadff', textTransform: 'uppercase' }}>
                           🛡️ Financial Health Index
                         </div>
-                        <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#818cf8', marginTop: '6px' }}>
+                        <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#8fadff', marginTop: '6px' }}>
                           {getHealthScore(currentM)} / 100
                         </div>
                         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px' }}>
@@ -6866,9 +6746,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.5) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
                         <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Activity size={20} style={{ color: '#c084fc' }} /> Monte Carlo 3-Tier Month-End Savings Risk Matrix
+                          <Activity size={20} style={{ color: '#b9a3ff' }} /> Monte Carlo 3-Tier Month-End Savings Risk Matrix
                         </h3>
-                        <span style={{ fontSize: '0.72rem', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '3px 10px', borderRadius: '12px', fontWeight: 700 }}>
+                        <span style={{ fontSize: '0.72rem', background: 'rgba(168, 85, 247, 0.15)', color: '#b9a3ff', padding: '3px 10px', borderRadius: '12px', fontWeight: 700 }}>
                           1,000 Iteration Statistical Model
                         </span>
                       </div>
@@ -6885,9 +6765,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         </div>
 
                         {/* Expected Case */}
-                        <div style={{ background: 'rgba(129, 140, 248, 0.08)', border: '1px solid rgba(129, 140, 248, 0.3)', borderRadius: '12px', padding: '14px' }}>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#818cf8', textTransform: 'uppercase' }}>📊 Expected Case (Current Pace)</span>
-                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#818cf8', marginTop: '6px' }}>
+                        <div style={{ background: 'rgba(79, 120, 255, 0.08)', border: '1px solid rgba(79, 120, 255, 0.3)', borderRadius: '12px', padding: '14px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#8fadff', textTransform: 'uppercase' }}>📊 Expected Case (Current Pace)</span>
+                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#8fadff', marginTop: '6px' }}>
                             {fmtVal(monteCarloExpected)}
                           </div>
                           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Projected baseline based on current velocity</span>
@@ -6939,10 +6819,10 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         </div>
 
                         {/* Step 2 */}
-                        <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '14px', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+                        <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '14px', borderRadius: '12px', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#818cf8', textTransform: 'uppercase' }}>Milestone 2</span>
-                            <span style={{ fontSize: '0.65rem', background: 'rgba(129, 140, 248, 0.2)', color: '#818cf8', padding: '1px 6px', borderRadius: '4px', fontWeight: 800 }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#8fadff', textTransform: 'uppercase' }}>Milestone 2</span>
+                            <span style={{ fontSize: '0.65rem', background: 'rgba(79, 120, 255, 0.2)', color: '#8fadff', padding: '1px 6px', borderRadius: '4px', fontWeight: 800 }}>
                               🎯 ACTIVE ACCUMULATION
                             </span>
                           </div>
@@ -6988,7 +6868,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         </div>
 
                         {/* Guidance Item 2 */}
-                        <div style={{ background: 'rgba(15, 23, 42, 0.5)', borderLeft: '4px solid #818cf8', padding: '14px 16px', borderRadius: '8px', fontSize: '0.88rem', color: '#fff', lineHeight: 1.6 }}>
+                        <div style={{ background: 'rgba(15, 23, 42, 0.5)', borderLeft: '4px solid #8fadff', padding: '14px 16px', borderRadius: '8px', fontSize: '0.88rem', color: '#fff', lineHeight: 1.6 }}>
                           <strong>২. সেভিংস বৃদ্ধি ও ছাঁটাই পরিকল্পনা (Savings Optimization):</strong><br />
                           বিগত মাসের জমানো টাকা (<strong>{fmtVal(carriedOver)}</strong>) সহ আপনার মোট নেট ব্যালেন্স রয়েছে <strong>{fmtVal(netSavings)}</strong>। অপ্রয়োজনীয় বিনোদন বা বাইরের খাবার খরচ সীমিত রাখলে আপনার জমানো তহবিল আরও সুরক্ষিত হবে।
                         </div>
@@ -7256,15 +7136,15 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               </div>
 
               {/* SECTION 2: 📊 WEEKLY PHASE DISPATCHES & 5 DAILY STAGGERED SLOTS */}
-              <div className={styles.walletCard} style={{ background: 'rgba(15, 23, 42, 0.5)', border: '1px solid rgba(129, 140, 248, 0.25)' }}>
+              <div className={styles.walletCard} style={{ background: 'rgba(15, 23, 42, 0.5)', border: '1px solid rgba(79, 120, 255, 0.25)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staggered Schedule Matrix</span>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#8fadff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staggered Schedule Matrix</span>
                     <h3 style={{ margin: '2px 0 0', fontSize: '1.3rem', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Activity size={20} style={{ color: '#818cf8' }} /> Weekly Phase & Daily 5-Slot Staggered Notifications
+                      <Activity size={20} style={{ color: '#8fadff' }} /> Weekly Phase & Daily 5-Slot Staggered Notifications
                     </h3>
                   </div>
-                  <span style={{ fontSize: '0.75rem', background: 'rgba(129, 140, 248, 0.15)', color: '#818cf8', padding: '4px 12px', borderRadius: '20px', fontWeight: 800, border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+                  <span style={{ fontSize: '0.75rem', background: 'rgba(79, 120, 255, 0.15)', color: '#8fadff', padding: '4px 12px', borderRadius: '20px', fontWeight: 800, border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                     AUTOMATED TIMERS ACTIVE
                   </span>
                 </div>
@@ -7285,13 +7165,13 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   </div>
 
                   {/* Slot 2: 3:00 PM */}
-                  <div style={{ background: 'rgba(7, 8, 15, 0.6)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#818cf8' }}>🕒 3:00 PM BST</div>
+                  <div style={{ background: 'rgba(7, 8, 15, 0.6)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#8fadff' }}>🕒 3:00 PM BST</div>
                     <div style={{ fontSize: '0.88rem', fontWeight: 900, color: '#fff', marginTop: '2px' }}>Mid-Day Pace</div>
                     <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '4px 0 10px' }}>Category Budget Over-Spending Alert</p>
                     <button
                       onClick={() => handlePushAiAdvisory('all', '3pm')}
-                      style={{ width: '100%', background: 'rgba(129, 140, 248, 0.2)', color: '#818cf8', border: '1px solid rgba(129, 140, 248, 0.4)', padding: '6px', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 800, cursor: 'pointer' }}
+                      style={{ width: '100%', background: 'rgba(79, 120, 255, 0.2)', color: '#8fadff', border: '1px solid rgba(79, 120, 255, 0.4)', padding: '6px', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 800, cursor: 'pointer' }}
                     >
                       Test 3:00 PM
                     </button>
@@ -7325,12 +7205,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                   {/* Slot 5: 11:30 PM */}
                   <div style={{ background: 'rgba(7, 8, 15, 0.6)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(192, 132, 252, 0.3)' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#c084fc' }}>🕛 11:30 PM BST</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#b9a3ff' }}>🕛 11:30 PM BST</div>
                     <div style={{ fontSize: '0.88rem', fontWeight: 900, color: '#fff', marginTop: '2px' }}>Day-End Closing Audit</div>
                     <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '4px 0 10px' }}>Smart Analytics & PNG Chart Infographic</p>
                     <button
                       onClick={() => handlePushAiAdvisory('all', '11pm')}
-                      style={{ width: '100%', background: 'rgba(192, 132, 252, 0.2)', color: '#c084fc', border: '1px solid rgba(192, 132, 252, 0.4)', padding: '6px', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 800, cursor: 'pointer' }}
+                      style={{ width: '100%', background: 'rgba(192, 132, 252, 0.2)', color: '#b9a3ff', border: '1px solid rgba(192, 132, 252, 0.4)', padding: '6px', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 800, cursor: 'pointer' }}
                     >
                       Test 11:30 PM
                     </button>
@@ -7359,10 +7239,10 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
               {/* Daily Pace HUD Header */}
-              <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(129, 140, 248, 0.25)' }}>
+              <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(79, 120, 255, 0.25)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '1px' }}>Daily Spending & Budget Guidance Engine</span>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#8fadff', textTransform: 'uppercase', letterSpacing: '1px' }}>Daily Spending & Budget Guidance Engine</span>
                     <h2 style={{ margin: '4px 0 0', fontSize: '1.8rem', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <Zap size={24} style={{ color: 'var(--accent-gold)' }} /> Daily Expense Pace & AI Advisor
                     </h2>
@@ -7373,8 +7253,8 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       onClick={() => fetchMonths()}
                       style={{
                         background: 'rgba(99, 102, 241, 0.15)',
-                        color: '#a5b4fc',
-                        border: '1px solid rgba(129, 140, 248, 0.3)',
+                        color: '#b4c7ff',
+                        border: '1px solid rgba(79, 120, 255, 0.3)',
                         padding: '10px 16px',
                         borderRadius: '8px',
                         fontWeight: 700,
@@ -7524,9 +7404,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.7) 0%, rgba(30, 41, 59, 0.4) 100%)', border: '1px solid rgba(99, 102, 241, 0.25)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                   <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <BarChart3 size={20} style={{ color: '#818cf8' }} /> Day-by-Day Daily Expenditure Timeline (তারিখ অনুযায়ী খরচ)
+                    <BarChart3 size={20} style={{ color: '#8fadff' }} /> Day-by-Day Daily Expenditure Timeline (তারিখ অনুযায়ী খরচ)
                   </h3>
-                  <span style={{ fontSize: '0.75rem', color: '#a5b4fc', background: 'rgba(129, 140, 248, 0.15)', padding: '3px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.75rem', color: '#b4c7ff', background: 'rgba(79, 120, 255, 0.15)', padding: '3px 8px', borderRadius: '6px', fontWeight: 700 }}>
                     1st to 31st Live Ledger Breakdown
                   </span>
                 </div>
@@ -7565,7 +7445,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                             ? 'rgba(251, 191, 36, 0.3)' 
                             : data.total > 2000 
                               ? 'linear-gradient(180deg, #ef4444 0%, #b91c1c 100%)' 
-                              : 'linear-gradient(180deg, #6366f1 0%, #3b82f6 100%)';
+                              : 'linear-gradient(180deg, #3b66f5 0%, #3b82f6 100%)';
 
                           return (
                             <div 
@@ -7593,7 +7473,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                         <div style={{ display: 'flex', gap: '14px' }}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ width: '10px', height: '10px', background: '#6366f1', borderRadius: '2px' }} /> Normal Spend
+                            <span style={{ width: '10px', height: '10px', background: '#3b66f5', borderRadius: '2px' }} /> Normal Spend
                           </span>
                           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <span style={{ width: '10px', height: '10px', background: '#ef4444', borderRadius: '2px' }} /> Peak Day (&gt; ৳2,000)
@@ -7719,7 +7599,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     } else {
                       bg = 'rgba(99, 102, 241, 0.2)';
                       borderColor = 'rgba(99, 102, 241, 0.4)';
-                      labelColor = '#a5b4fc';
+                      labelColor = '#b4c7ff';
                     }
 
                     gridCells.push(
@@ -7858,9 +7738,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Savings Margin: {projectedSavingsRate.toFixed(1)}%</span>
                       </div>
 
-                      <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
-                        <span style={{ fontSize: '0.7rem', color: '#a5b4fc', textTransform: 'uppercase', fontWeight: 700 }}>Savings Runway Coverage</span>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#818cf8', marginTop: '4px' }}>
+                      <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
+                        <span style={{ fontSize: '0.7rem', color: '#b4c7ff', textTransform: 'uppercase', fontWeight: 700 }}>Savings Runway Coverage</span>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#8fadff', marginTop: '4px' }}>
                           {runwayDays.toFixed(1)} Days
                         </div>
                         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Living coverage by current savings</span>
@@ -7941,9 +7821,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(192, 132, 252, 0.25)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
                   <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Activity size={20} style={{ color: '#c084fc' }} /> AI Living Runway & Emergency Buffer Meter
+                    <Activity size={20} style={{ color: '#b9a3ff' }} /> AI Living Runway & Emergency Buffer Meter
                   </h3>
-                  <span style={{ fontSize: '0.72rem', background: 'rgba(192, 132, 252, 0.15)', color: '#c084fc', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.72rem', background: 'rgba(192, 132, 252, 0.15)', color: '#b9a3ff', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>
                     LIVING RUNWAY AUDIT
                   </span>
                 </div>
@@ -7962,14 +7842,14 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
                       <div style={{ background: 'rgba(7, 8, 15, 0.4)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
                         <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700 }}>Core Essential Monthly Overhead</span>
-                        <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#a5b4fc', marginTop: '4px' }}>
+                        <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#b4c7ff', marginTop: '4px' }}>
                           {fmtVal(coreOverhead)} <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>/ month</span>
                         </div>
                         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Rent + Food + Utility essential baseline</span>
                       </div>
 
                       <div style={{ background: 'rgba(7, 8, 15, 0.4)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(192, 132, 252, 0.3)' }}>
-                        <span style={{ fontSize: '0.7rem', color: '#c084fc', textTransform: 'uppercase', fontWeight: 700 }}>Living Emergency Runway</span>
+                        <span style={{ fontSize: '0.7rem', color: '#b9a3ff', textTransform: 'uppercase', fontWeight: 700 }}>Living Emergency Runway</span>
                         <div style={{ fontSize: '1.3rem', fontWeight: 900, color: isHealthyBuffer ? '#34d399' : '#fbbf24', marginTop: '4px' }}>
                           {runwayMonths.toFixed(1)} Months <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#e9d5ff' }}>Buffer 🛡️</span>
                         </div>
@@ -8010,7 +7890,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         {sortedDates.map(([date, data], index) => (
                           <div key={date} style={{ background: 'rgba(15, 23, 42, 0.4)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div>
-                              <span style={{ fontSize: '0.7rem', padding: '2px 6px', background: index === 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(129, 140, 248, 0.15)', color: index === 0 ? '#fca5a5' : '#a5b4fc', borderRadius: '4px', fontWeight: 700 }}>
+                              <span style={{ fontSize: '0.7rem', padding: '2px 6px', background: index === 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(79, 120, 255, 0.15)', color: index === 0 ? '#fca5a5' : '#b4c7ff', borderRadius: '4px', fontWeight: 700 }}>
                                 #{index + 1} PEAK DATE: {date}
                               </span>
                               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
@@ -8068,7 +7948,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                                 </span>
                               </div>
                               <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                                <div style={{ width: `${pct}%`, height: '100%', background: day === 'Friday' ? 'linear-gradient(90deg, #f59e0b, #ef4444)' : 'linear-gradient(90deg, #6366f1, #3b82f6)', borderRadius: '4px' }} />
+                                <div style={{ width: `${pct}%`, height: '100%', background: day === 'Friday' ? 'linear-gradient(90deg, #f59e0b, #ef4444)' : 'linear-gradient(90deg, #3b66f5, #3b82f6)', borderRadius: '4px' }} />
                               </div>
                             </div>
                           );
@@ -8156,7 +8036,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 const fxLossBdt = netBalance * 0.15;
 
                 return (
-                  <div className={styles.walletCard} style={{ background: 'rgba(15, 23, 42, 0.6)', border: '1px solid rgba(129, 140, 248, 0.25)' }}>
+                  <div className={styles.walletCard} style={{ background: 'rgba(15, 23, 42, 0.6)', border: '1px solid rgba(79, 120, 255, 0.25)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                       <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Flame size={20} style={{ color: '#f87171' }} /> Black-Swan Macroeconomic Stress Simulator
@@ -8200,8 +8080,8 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       </div>
 
                       {/* Stress Card C */}
-                      <div style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(129, 140, 248, 0.3)', borderRadius: '12px', padding: '16px' }}>
-                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#818cf8', textTransform: 'uppercase' }}>
+                      <div style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.5) 100%)', border: '1px solid rgba(79, 120, 255, 0.3)', borderRadius: '12px', padding: '16px' }}>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#8fadff', textTransform: 'uppercase' }}>
                           Scenario C: -15% Currency FX Devaluation
                         </div>
                         <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>
@@ -8210,7 +8090,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         <div style={{ fontSize: '0.75rem', color: '#cbd5e1', marginTop: '6px' }}>
                           Current value: ${liquidUsd} USD. Direct FX purchasing power loss: -{fmtVal(fxLossBdt)}.
                         </div>
-                        <div style={{ marginTop: '10px', display: 'inline-block', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 800, background: 'rgba(129, 140, 248, 0.2)', color: '#818cf8' }}>
+                        <div style={{ marginTop: '10px', display: 'inline-block', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 800, background: 'rgba(79, 120, 255, 0.2)', color: '#8fadff' }}>
                           🌐 Hard Currency Hedging
                         </div>
                       </div>
@@ -8258,7 +8138,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                       <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>5-Year 10% APY Compound</div>
-                        <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#c084fc', marginTop: '2px' }}>{fmtVal(year5Compounding)}</div>
+                        <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#b9a3ff', marginTop: '2px' }}>{fmtVal(year5Compounding)}</div>
                         <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>+{fmtVal(year5Gain)} projected yield</div>
                       </div>
                     </div>
@@ -8283,10 +8163,10 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 const simulatedYear3Net = postPurchaseBal + (simulatedMonthlySavings * 36);
 
                 return (
-                  <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(129, 140, 248, 0.3)' }}>
+                  <div className={styles.walletCard} style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(79, 120, 255, 0.3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                       <div>
-                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#8fadff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                           Interactive Decision Simulator
                         </span>
                         <h3 style={{ margin: '2px 0 0', fontSize: '1.25rem', fontWeight: 900, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -8357,7 +8237,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     </div>
 
                     {/* Simulated Results Banner */}
-                    <div style={{ background: 'rgba(7, 8, 15, 0.7)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(129, 140, 248, 0.2)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
+                    <div style={{ background: 'rgba(7, 8, 15, 0.7)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(79, 120, 255, 0.2)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
                       <div>
                         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Simulated Monthly Savings</span>
                         <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#34d399', marginTop: '2px' }}>{fmtVal(simulatedMonthlySavings)}</div>
@@ -8371,7 +8251,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                       <div>
                         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Simulated 3-Year Liquidity</span>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#c084fc', marginTop: '2px' }}>{fmtVal(simulatedYear3Net)}</div>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#b9a3ff', marginTop: '2px' }}>{fmtVal(simulatedYear3Net)}</div>
                       </div>
                     </div>
                   </div>
@@ -8420,7 +8300,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 const annualContribution = fireContributionMonthly * 12;
 
                 const mcProjections = simYearsHorizon.map(yr => {
-                  const nominalRate = fireRoiRate / 100;
                   const realNetRate = Math.max(0.005, (fireRoiRate - fireInflationRate) / 100);
                   const vol = 0.14; // Standard equity market volatility (14% std dev)
 
@@ -8449,7 +8328,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontSize: '0.72rem', fontWeight: 800, padding: '3px 10px', borderRadius: '6px', background: 'rgba(168, 85, 247, 0.25)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.4)', textTransform: 'uppercase' }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 800, padding: '3px 10px', borderRadius: '6px', background: 'rgba(168, 85, 247, 0.25)', color: '#b9a3ff', border: '1px solid rgba(168, 85, 247, 0.4)', textTransform: 'uppercase' }}>
                               🔮 Stochastic Wealth Matrix
                             </span>
                             <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: '6px', background: 'rgba(52, 211, 153, 0.2)', color: '#34d399', border: '1px solid rgba(52, 211, 153, 0.3)' }}>
@@ -8466,7 +8345,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                         <div style={{ textAlign: 'right' }}>
                           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Total Net Worth (Liquid + Assets)</span>
-                          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#c084fc', marginTop: '2px' }}>
+                          <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#b9a3ff', marginTop: '2px' }}>
                             {fmtVal(totalNetWorth)}
                           </div>
                         </div>
@@ -8474,12 +8353,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                       {/* 4 Executive KPI Cards */}
                       <div className={styles.grid4} style={{ gap: '14px' }}>
-                        <div style={{ background: 'rgba(7, 8, 15, 0.6)', padding: '14px', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.25)' }}>
+                        <div style={{ background: 'rgba(7, 8, 15, 0.6)', padding: '14px', borderRadius: '12px', border: '1px solid rgba(79, 120, 255, 0.25)' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontSize: '0.7rem', color: '#a5b4fc', textTransform: 'uppercase', fontWeight: 700 }}>Zero-Income Runway</span>
-                            <Clock size={16} style={{ color: '#818cf8' }} />
+                            <span style={{ fontSize: '0.7rem', color: '#b4c7ff', textTransform: 'uppercase', fontWeight: 700 }}>Zero-Income Runway</span>
+                            <Clock size={16} style={{ color: '#8fadff' }} />
                           </div>
-                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#818cf8', marginTop: '4px' }}>
+                          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#8fadff', marginTop: '4px' }}>
                             {runwayMonths.toFixed(1)} <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Months</span>
                           </div>
                           <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -8572,7 +8451,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
                           <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                             <span>Monthly Savings DCA:</span>
-                            <span style={{ color: '#818cf8', fontWeight: 800 }}>{fmtVal(fireContributionMonthly)}</span>
+                            <span style={{ color: '#8fadff', fontWeight: 800 }}>{fmtVal(fireContributionMonthly)}</span>
                           </label>
                           <input
                             type="range"
@@ -8581,7 +8460,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                             step="1000"
                             value={fireContributionMonthly}
                             onChange={(e) => setFireContributionMonthly(Number(e.target.value))}
-                            style={{ width: '100%', accentColor: '#818cf8', cursor: 'pointer' }}
+                            style={{ width: '100%', accentColor: '#8fadff', cursor: 'pointer' }}
                           />
                           <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '4px' }}>Annual addition: {fmtVal(annualContribution)}</div>
                         </div>
@@ -8627,14 +8506,14 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                         <div style={{ fontSize: '0.75rem', color: '#34d399', fontWeight: 700 }}>Yield: {fmtVal(Math.round((standardFireTarget * 0.04) / 12))}/mo</div>
                       </div>
 
-                      <div className={styles.assetCardItem} style={{ borderTop: '3px solid #c084fc' }}>
+                      <div className={styles.assetCardItem} style={{ borderTop: '3px solid #b9a3ff' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#c084fc', textTransform: 'uppercase' }}>Fat FIRE</span>
-                          <span style={{ fontSize: '0.65rem', background: 'rgba(192, 132, 252, 0.15)', color: '#c084fc', padding: '2px 6px', borderRadius: '4px', fontWeight: 700 }}>Luxury Buffer</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#b9a3ff', textTransform: 'uppercase' }}>Fat FIRE</span>
+                          <span style={{ fontSize: '0.65rem', background: 'rgba(192, 132, 252, 0.15)', color: '#b9a3ff', padding: '2px 6px', borderRadius: '4px', fontWeight: 700 }}>Luxury Buffer</span>
                         </div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#fff', margin: '8px 0 4px' }}>{fmtVal(fatFireTarget)}</div>
                         <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', margin: '0 0 10px' }}>Covers luxury lifestyle, international travel, and full family inflation shield.</p>
-                        <div style={{ fontSize: '0.75rem', color: '#c084fc', fontWeight: 700 }}>Yield: {fmtVal(Math.round((fatFireTarget * 0.04) / 12))}/mo</div>
+                        <div style={{ fontSize: '0.75rem', color: '#b9a3ff', fontWeight: 700 }}>Yield: {fmtVal(Math.round((fatFireTarget * 0.04) / 12))}/mo</div>
                       </div>
 
                       <div className={styles.assetCardItem} style={{ borderTop: '3px solid #fbbf24' }}>
@@ -8675,7 +8554,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                               <th style={{ padding: '12px 14px', textAlign: 'right', color: '#f87171', fontSize: '0.75rem' }}>10th %ile (Bearish)</th>
                               <th style={{ padding: '12px 14px', textAlign: 'right', color: '#60a5fa', fontSize: '0.75rem' }}>50th %ile (Expected Median)</th>
                               <th style={{ padding: '12px 14px', textAlign: 'right', color: '#34d399', fontSize: '0.75rem' }}>90th %ile (Bullish Outlier)</th>
-                              <th style={{ padding: '12px 14px', textAlign: 'right', color: '#c084fc', fontSize: '0.75rem' }}>FIRE Coverage</th>
+                              <th style={{ padding: '12px 14px', textAlign: 'right', color: '#b9a3ff', fontSize: '0.75rem' }}>FIRE Coverage</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -8732,7 +8611,6 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               {(() => {
                 const activeM = activeMonth || (months.length > 0 ? months[months.length - 1] : null);
                 const totalInc = activeM ? getIncomeTotal(activeM) : 0;
-                const totalExp = activeM ? getExpenseTotal(activeM) : 0;
 
                 const needsCats = ['Rent', 'Utility', 'Food', 'Server', 'Parents (Baba Ma)'];
                 const wantsCats = ['Gadgets', 'Entertainment', 'Travel', 'Other'];
@@ -8783,11 +8661,8 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 });
 
                 const flaggedAnomalies = categoryStats.filter(c => c.isHighAnomaly);
-                const efficiencyWins = categoryStats.filter(c => c.isEfficiencyWin);
 
                 // Zero-Based Budget Envelope Allocation
-                const envelopeTotal = Object.values(envelopeAllocations).reduce((a, b) => a + b, 0);
-                const unassignedCashflow = totalInc - envelopeTotal;
 
                 return (
                   <>
@@ -8816,7 +8691,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           ].map(preset => (
                             <button
                               key={preset.id}
-                              onClick={() => setBudgetPreset(preset.id as any)}
+                              onClick={() => setBudgetPreset(preset.id as typeof budgetPreset)}
                               style={{
                                 background: budgetPreset === preset.id ? 'rgba(6, 182, 212, 0.3)' : 'rgba(255, 255, 255, 0.05)',
                                 border: budgetPreset === preset.id ? '1px solid #22d3ee' : '1px solid rgba(255, 255, 255, 0.1)',
@@ -9053,7 +8928,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           <select
                             value={subCompRoi}
                             onChange={(e) => setSubCompRoi(Number(e.target.value))}
-                            style={{ background: '#07070b', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem' }}
+                            style={{ background: '#0a101d', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem' }}
                           >
                             <option value={8}>8% APY (Conservative)</option>
                             <option value={10}>10% APY (Index Benchmark)</option>
@@ -9077,7 +8952,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
 
                         <div style={{ background: 'rgba(7, 8, 15, 0.5)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
                           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>20-Year Lost Wealth</span>
-                          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#c084fc', marginTop: '4px' }}>{fmtVal(comp20Yr)}</div>
+                          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#b9a3ff', marginTop: '4px' }}>{fmtVal(comp20Yr)}</div>
                           <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Invested Principal: {fmtVal(monthlyRecurringOverhead * 12 * 20)}</span>
                         </div>
 
@@ -9337,7 +9212,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                           {Object.entries(pppCityData).map(([key, data]) => (
                             <button
                               key={key}
-                              onClick={() => setGeoPppCity(key as any)}
+                              onClick={() => setGeoPppCity(key as typeof geoPppCity)}
                               style={{
                                 background: geoPppCity === key ? 'rgba(0, 229, 255, 0.25)' : 'rgba(255, 255, 255, 0.04)',
                                 border: geoPppCity === key ? '1px solid #00e5ff' : '1px solid rgba(255, 255, 255, 0.08)',
@@ -9417,7 +9292,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
               const estPendingLoanTotal = estPendingLoans.reduce((sum, l) => sum + l.amount, 0);
 
               return (
-                <div style={{ marginBottom: '14px', background: 'rgba(129, 140, 248, 0.08)', border: '1px solid rgba(129, 140, 248, 0.25)', borderRadius: '10px', padding: '12px 14px', fontSize: '0.78rem', color: '#e2e8f0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ marginBottom: '14px', background: 'rgba(79, 120, 255, 0.08)', border: '1px solid rgba(79, 120, 255, 0.25)', borderRadius: '10px', padding: '12px 14px', fontSize: '0.78rem', color: '#e2e8f0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div style={{ fontWeight: 800, color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Sparkles size={14} /> Automatic Month Rollover Preview
                   </div>
@@ -9445,12 +9320,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="January 2026"
                   value={monthName}
                   onChange={e => setMonthName(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 Create Month Sheet
               </button>
@@ -9476,7 +9351,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="January 2026"
                   value={monthName}
                   onChange={e => setMonthName(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9486,7 +9361,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={salary}
                   onChange={e => setSalary(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9496,7 +9371,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={addon}
                   onChange={e => setAddon(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9506,12 +9381,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={bonus}
                   onChange={e => setBonus(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 Save Settings
               </button>
@@ -9534,7 +9409,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <select
                   value={incCategory}
                   onChange={e => setIncCategory(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 >
                   <option value="Salary">Salary (Primary)</option>
                   <option value="Freelance">Freelance / Add-on</option>
@@ -9551,7 +9426,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     placeholder="e.g. Sponsorship"
                     value={customIncCategory}
                     onChange={e => setCustomIncCategory(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               )}
@@ -9563,7 +9438,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Portfolio project"
                   value={incDesc}
                   onChange={e => setIncDesc(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9574,7 +9449,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={incAmount}
                   onChange={e => setIncAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9586,14 +9461,14 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   onClick={(e) => {
                     try {
                       e.currentTarget.showPicker();
-                    } catch (err) {}
+                    } catch {}
                   }}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
                 />
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 Log Income
               </button>
@@ -9616,7 +9491,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <select
                   value={incCategory}
                   onChange={e => setIncCategory(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 >
                   <option value="Salary">Salary (Primary)</option>
                   <option value="Freelance">Freelance / Add-on</option>
@@ -9633,7 +9508,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     placeholder="e.g. Sponsorship"
                     value={customIncCategory}
                     onChange={e => setCustomIncCategory(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               )}
@@ -9645,7 +9520,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Portfolio project"
                   value={incDesc}
                   onChange={e => setIncDesc(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9656,7 +9531,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={incAmount}
                   onChange={e => setIncAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9668,14 +9543,14 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   onClick={(e) => {
                     try {
                       e.currentTarget.showPicker();
-                    } catch (err) {}
+                    } catch {}
                   }}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
                 />
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 Save Changes
               </button>
@@ -9698,7 +9573,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <select
                   value={expCategory}
                   onChange={e => setExpCategory(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 >
                   {categoriesList.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
@@ -9712,7 +9587,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     placeholder="e.g. Gift / Medical"
                     value={customCategory}
                     onChange={e => setCustomCategory(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               )}
@@ -9724,7 +9599,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. AWS server cost"
                   value={expDesc}
                   onChange={e => setExpDesc(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9735,7 +9610,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={expAmount}
                   onChange={e => setExpAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9747,14 +9622,14 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   onClick={(e) => {
                     try {
                       e.currentTarget.showPicker();
-                    } catch (err) {}
+                    } catch {}
                   }}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
                 />
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 Log Expense
               </button>
@@ -9777,7 +9652,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <select
                   value={expCategory}
                   onChange={e => setExpCategory(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 >
                   {categoriesList.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
@@ -9791,7 +9666,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     placeholder="e.g. Gift / Medical"
                     value={customCategory}
                     onChange={e => setCustomCategory(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               )}
@@ -9803,7 +9678,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. AWS server cost"
                   value={expDesc}
                   onChange={e => setExpDesc(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9814,7 +9689,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={expAmount}
                   onChange={e => setExpAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9826,14 +9701,14 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   onClick={(e) => {
                     try {
                       e.currentTarget.showPicker();
-                    } catch (err) {}
+                    } catch {}
                   }}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
                 />
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 Save Changes
               </button>
@@ -9861,7 +9736,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Rahim / Shakil"
                   value={loanPersonName}
                   onChange={e => setLoanPersonName(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9872,7 +9747,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="0"
                   value={loanAmount}
                   onChange={e => setLoanAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -9884,9 +9759,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     value={loanDate}
                     onChange={e => setLoanDate(e.target.value)}
                     onClick={(e) => {
-                      try { e.currentTarget.showPicker(); } catch (err) {}
+                      try { e.currentTarget.showPicker(); } catch {}
                     }}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
                   />
                 </div>
                 <div>
@@ -9896,9 +9771,9 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     value={loanDueDate}
                     onChange={e => setLoanDueDate(e.target.value)}
                     onClick={(e) => {
-                      try { e.currentTarget.showPicker(); } catch (err) {}
+                      try { e.currentTarget.showPicker(); } catch {}
                     }}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
                   />
                 </div>
               </div>
@@ -9907,7 +9782,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <select
                   value={loanStatus}
                   onChange={e => setLoanStatus(e.target.value as 'Pending' | 'Returned')}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 >
                   <option value="Pending">⌛ Pending (ধারে দেওয়া হলো)</option>
                   <option value="Returned">✅ Already Returned (ফেরত চলে এসেছে)</option>
@@ -9920,7 +9795,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Emergency loan for tuition"
                   value={loanNotes}
                   onChange={e => setLoanNotes(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <button
@@ -9950,7 +9825,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   required
                   value={loanPersonName}
                   onChange={e => setLoanPersonName(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div>
@@ -9960,7 +9835,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   required
                   value={loanAmount}
                   onChange={e => setLoanAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -9971,7 +9846,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     required
                     value={loanDate}
                     onChange={e => setLoanDate(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
                 <div>
@@ -9980,7 +9855,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     type="date"
                     value={loanDueDate}
                     onChange={e => setLoanDueDate(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               </div>
@@ -9989,7 +9864,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 <select
                   value={loanStatus}
                   onChange={e => setLoanStatus(e.target.value as 'Pending' | 'Returned')}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 >
                   <option value="Pending">⌛ Pending (ধারে আছে)</option>
                   <option value="Returned">✅ Returned (ফেরত পাওয়া গেছে)</option>
@@ -10001,12 +9876,12 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   type="text"
                   value={loanNotes}
                   onChange={e => setLoanNotes(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 Save Changes
               </button>
@@ -10039,7 +9914,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                       const val = Number(e.target.value) || 0;
                       setCategoryBudgets(prev => ({ ...prev, [cat]: val }));
                     }}
-                    style={{ width: '100%', padding: '8px 10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '6px', color: '#fff', fontSize: '0.85rem' }}
+                    style={{ width: '100%', padding: '8px 10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '6px', color: '#fff', fontSize: '0.85rem' }}
                   />
                 </div>
               ))}
@@ -10049,7 +9924,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                 handleSaveDailyIntelSettings(targetDailyCap, categoryBudgets);
                 setIsBudgetModalOpen(false);
               }}
-              style={{ width: '100%', background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', marginTop: '16px', boxShadow: '0 4px 12px rgba(129, 140, 248, 0.3)' }}
+              style={{ width: '100%', background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', marginTop: '16px', boxShadow: '0 4px 12px rgba(79, 120, 255, 0.3)' }}
             >
               💾 Save Target Caps to Database
             </button>
@@ -10063,7 +9938,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
           <div className={styles.walletModalBox}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <PiggyBank size={20} style={{ color: '#818cf8' }} /> {editingGoalId ? 'Edit Savings Goal Jar' : 'Create New Savings Goal Jar'}
+                <PiggyBank size={20} style={{ color: '#8fadff' }} /> {editingGoalId ? 'Edit Savings Goal Jar' : 'Create New Savings Goal Jar'}
               </h3>
               <button onClick={() => setIsGoalModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={20} /></button>
             </div>
@@ -10076,7 +9951,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. M3 MacBook Pro / Tour Fund"
                   value={goalName}
                   onChange={e => setGoalName(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -10088,7 +9963,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     placeholder="250000"
                     value={goalTarget}
                     onChange={e => setGoalTarget(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
                 <div>
@@ -10098,13 +9973,13 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     placeholder="0"
                     value={goalCurrent}
                     onChange={e => setGoalCurrent(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                style={{ background: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                style={{ background: 'linear-gradient(135deg, #8fadff 0%, #3b66f5 100%)', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
               >
                 {editingGoalId ? 'Save Goal Changes' : 'Create Goal Jar'}
               </button>
@@ -10182,7 +10057,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Workstation M3 Max / Savings Deposit"
                   value={assetName}
                   onChange={e => setAssetName(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10192,7 +10067,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   <select
                     value={assetCategory}
                     onChange={e => setAssetCategory(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   >
                     <option value="Bank">Bank Deposit</option>
                     <option value="Cash">Liquid Cash</option>
@@ -10209,7 +10084,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     placeholder="150000"
                     value={assetValue}
                     onChange={e => setAssetValue(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               </div>
@@ -10221,7 +10096,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. 5 or -10"
                   value={assetGrowthRate}
                   onChange={e => setAssetGrowthRate(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10259,7 +10134,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="xxxx xxxx xxxx xxxx"
                   value={customAppPassword}
                   onChange={e => setCustomAppPassword(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem' }}
                 />
               </div>
 
@@ -10303,7 +10178,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Tanvir Ahmed"
                   value={borrowedPersonName}
                   onChange={e => setBorrowedPersonName(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10315,7 +10190,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. 5000"
                   value={borrowedAmount}
                   onChange={e => setBorrowedAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10327,7 +10202,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     required
                     value={borrowedDate}
                     onChange={e => setBorrowedDate(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
                 <div>
@@ -10336,7 +10211,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                     type="date"
                     value={borrowedDueDate}
                     onChange={e => setBorrowedDueDate(e.target.value)}
-                    style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                    style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                   />
                 </div>
               </div>
@@ -10348,7 +10223,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Personal emergency loan"
                   value={borrowedNotes}
                   onChange={e => setBorrowedNotes(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10389,7 +10264,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Freelance Client Project Bonus"
                   value={potentialSource}
                   onChange={e => setPotentialSource(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10401,7 +10276,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. 10000"
                   value={potentialAmount}
                   onChange={e => setPotentialAmount(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10411,7 +10286,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   type="date"
                   value={potentialExpectedDate}
                   onChange={e => setPotentialExpectedDate(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10422,7 +10297,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="e.g. Subject to project approval"
                   value={potentialNotes}
                   onChange={e => setPotentialNotes(e.target.value)}
-                  style={{ width: '100%', padding: '10px', background: '#07070b', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
+                  style={{ width: '100%', padding: '10px', background: '#0a101d', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#fff' }}
                 />
               </div>
 
@@ -10471,7 +10346,7 @@ export default function WalletManager({ showToast }: { showToast: (msg: string, 
                   placeholder="Enter actual amount received..."
                   value={actualReceivedAmount}
                   onChange={e => setActualReceivedAmount(e.target.value)}
-                  style={{ width: '100%', padding: '12px', background: '#07070b', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '8px', color: '#fff', fontSize: '1.1rem', fontWeight: 800 }}
+                  style={{ width: '100%', padding: '12px', background: '#0a101d', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '8px', color: '#fff', fontSize: '1.1rem', fontWeight: 800 }}
                 />
               </div>
 

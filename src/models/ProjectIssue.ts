@@ -28,7 +28,7 @@ const ProjectIssueSchema = new Schema<IProjectIssue>({
 }, { timestamps: true });
 
 if (process.env.NODE_ENV === 'development' && mongoose.models.ProjectIssue) {
-  delete (mongoose.models as any).ProjectIssue;
+  delete (mongoose.models as Record<string, unknown>).ProjectIssue;
 }
 
 export default mongoose.models.ProjectIssue || mongoose.model<IProjectIssue>('ProjectIssue', ProjectIssueSchema);
