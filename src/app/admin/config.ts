@@ -187,6 +187,7 @@ export const SETTINGS: Record<string, SettingsPage> = {
       { title: 'Section headings', fields: [
         copy('workTitle', 'Projects heading'), copy('hireLabel', 'Hire button text'), copy('workIntro', 'Projects introduction', true),
         copy('servicesTitle', 'Services heading'), copy('processTitle', 'Process heading'), copy('servicesIntro', 'Services introduction', true),
+        copy('githubTitle', 'GitHub heading'), copy('githubIntro', 'GitHub introduction', true),
         copy('experienceTitle', 'Experience heading'), copy('skillsTitle', 'Skills heading'), copy('experienceIntro', 'Experience introduction', true), copy('skillsIntro', 'Skills introduction', true),
         copy('testimonialsTitle', 'Testimonials heading'), copy('blogTitle', 'Articles heading'), copy('blogIntro', 'Articles introduction', true),
         copy('faqTitle', 'Questions heading'), copy('newsletterTitle', 'Newsletter heading'),
@@ -207,7 +208,7 @@ export const SETTINGS: Record<string, SettingsPage> = {
       { title: 'Contact', fields: [
         { name: 'email', label: 'Email', type: 'email', half: true }, { name: 'phone', label: 'Phone', half: true },
         { name: 'whatsapp', label: 'WhatsApp number', half: true, hint: 'With country code.' },
-        { name: 'github', label: 'GitHub profile', type: 'url', half: true }, { name: 'linkedin', label: 'LinkedIn profile', type: 'url', half: true },
+        { name: 'githubUser', label: 'GitHub username', half: true, hint: 'Used for the link and the GitHub section. Leave empty to hide both.' }, { name: 'linkedin', label: 'LinkedIn profile', type: 'url', half: true },
       ] },
       { title: 'Menu', fields: [{ name: 'navbarLinks', label: 'Link', type: 'list', fields: [{ name: 'label', label: 'Text', required: true, half: true }, { name: 'url', label: 'Link', required: true, half: true, hint: 'For example /about, /projects, /work or /blog' }] }] },
       { title: 'Projects', fields: [

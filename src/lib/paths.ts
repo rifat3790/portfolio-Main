@@ -1,6 +1,6 @@
 /** Addresses that open the homepage at one of its sections: the path, and the id of the section. */
 export const SECTIONS: Record<string, string> = {
-  about: 'about', projects: 'projects', services: 'services', process: 'process', experience: 'experience',
+  about: 'about', projects: 'projects', services: 'services', process: 'process', github: 'github', experience: 'experience',
   skills: 'skills', testimonials: 'testimonials', articles: 'blogs', faq: 'faq', contact: 'contact',
 };
 

@@ -70,7 +70,7 @@ export interface ISetting extends Document {
   footerText: string;
   email?: string;
   phone?: string;
-  github?: string;
+  githubUser?: string;
   linkedin?: string;
   whatsapp?: string;
   navbarLinks: INavbarLink[];
@@ -189,7 +189,7 @@ const SettingSchema = new Schema<ISetting>({
   footerText: { type: String, default: '© 2026 Rifat. All rights reserved.' },
   email: { type: String },
   phone: { type: String },
-  github: { type: String },
+  githubUser: { type: String },
   linkedin: { type: String },
   whatsapp: { type: String },
   navbarLinks: {

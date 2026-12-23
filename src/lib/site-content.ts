@@ -12,6 +12,8 @@ export interface SectionCopy {
   servicesTitle: string;
   servicesIntro: string;
   processTitle: string;
+  githubTitle: string;
+  githubIntro: string;
   experienceTitle: string;
   experienceIntro: string;
   skillsTitle: string;
@@ -35,6 +37,8 @@ export const DEFAULT_CONTENT: SiteContent = {
     servicesTitle: 'What I can build for you',
     servicesIntro: 'Pick one piece or hand me the whole project. The same person designs the structure, writes the code and answers your messages.',
     processTitle: 'How a project runs',
+    githubTitle: 'My year on GitHub',
+    githubIntro: 'Every tile is a day, and every bar is a day I pushed code. The taller it stands, the more I shipped.',
     experienceTitle: 'Where I have worked',
     experienceIntro: 'Teams I have been part of and what I was responsible for.',
     skillsTitle: 'What I work with',
