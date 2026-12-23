@@ -219,7 +219,7 @@ export const getSite = cache((): Promise<Site> => {
 /** Call after any admin change so the public pages pick it up on the next visit. */
 export function refreshSite() {
   revalidateTag(SITE_TAG, { expire: 0 });
-  for (const path of ['/', '/work', '/blog', '/sitemap.xml', '/robots.txt', ...Object.keys(SECTIONS).map((p) => `/${p}`)]) revalidatePath(path);
+  for (const path of ['/', '/work', '/blog', '/sitemap.xml', '/robots.txt', '/profile.json', ...Object.keys(SECTIONS).map((p) => `/${p}`)]) revalidatePath(path);
   revalidatePath('/(site)/work/[slug]', 'page');
   revalidatePath('/(site)/blog/[slug]', 'page');
 

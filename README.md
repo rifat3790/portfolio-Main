@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://rifatportfolio-beige.vercel.app"><img src=".github/readme/cover.svg" width="100%" alt="Rifayet Hossen, Shopify and full stack developer"></a>
+<a href="https://rifatportfolio-beige.vercel.app"><img src=".github/readme/cover.svg" width="100%" alt="Refayet Hossen, Shopify and full stack developer"></a>
 
 My portfolio, built like a small shop: projects hang on a brass rail, services sit on a watch dial, and the contact form is a parcel label.
 
@@ -111,6 +111,6 @@ Then open `http://localhost:3000`. On Vercel, add the same names under Environme
 
 [Tell me about it](https://rifatportfolio-beige.vercel.app/contact)
 
-Designed and built by [Rifayet Hossen](https://github.com/rifat3790). The Anybody font is used under the [Open Font License](src/fonts/OFL.txt).
+Designed and built by [Refayet Hossen](https://github.com/rifat3790). The Anybody font is used under the [Open Font License](src/fonts/OFL.txt).
 
 </div>
