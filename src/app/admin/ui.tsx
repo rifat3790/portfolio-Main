@@ -17,11 +17,25 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   } catch {
     throw new Error('No connection to the server.');
   }
-  if (res.status === 401) location.assign('/admin/login');
+  if (res.status === 401) location.assign(location.pathname.startsWith('/wallet') ? '/wallet' : '/admin/login');
   if (res.status === 413) throw new Error('The images are too large to send together. Upload fewer or smaller images.');
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? 'Something went wrong.');
   return data;
+}
+
+/** Answers that were asked for before their panel opened. Each is used once, and only while it is fresh. */
+const early = new Map<string, { data: Promise<unknown>; until: number }>();
+export function offer(path: string, data: Promise<unknown>) {
+  if (typeof window !== 'undefined') early.set(path, { data, until: Date.now() + 15_000 });
+}
+export function prefetch(path: string) {
+  if (!early.has(path) || early.get(path)!.until < Date.now()) offer(path, api(path).catch(() => null));
+}
+export async function load<T>(path: string): Promise<T> {
+  const ready = early.get(path);
+  early.delete(path);
+  return ((ready && ready.until > Date.now() && (await ready.data)) || api<T>(path)) as Promise<T>;
 }
 
 /** Loads data once, with the state every panel needs. */
@@ -29,7 +43,7 @@ export function useLoad<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
   const reload = useCallback(
-    () => api<T>(path).then((d) => { setData(d); setError(''); }, (e: Error) => setError(e.message)),
+    () => load<T>(path).then((d) => { setData(d); setError(''); }, (e: Error) => setError(e.message)),
     [path]
   );
   useEffect(() => { void reload(); }, [reload]);

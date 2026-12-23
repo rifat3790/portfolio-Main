@@ -132,9 +132,9 @@ const SettingSchema = new Schema<ISetting>({
   heroTitle: { type: String, default: "I'm Refayet Hossen" },
   heroSubtitle: { type: String, default: 'Ultra-premium development with meticulous design.' },
   heroBtn1Text: { type: String, default: 'Explore Showcase' },
-  heroBtn1Url: { type: String, default: '#projects' },
+  heroBtn1Url: { type: String, default: '/projects' },
   heroBtn2Text: { type: String, default: 'Contact Me' },
-  heroBtn2Url: { type: String, default: '#contact' },
+  heroBtn2Url: { type: String, default: '/contact' },
   aboutHeading: { type: String, default: 'Our Story' },
   aboutText: { type: String, default: 'We build fast, bespoke web applications with luxury branding.' },
   aboutTitle: { type: String, default: 'Who am I?' },
@@ -195,10 +195,10 @@ const SettingSchema = new Schema<ISetting>({
   navbarLinks: {
     type: [NavbarLinkSchema],
     default: [
-      { label: 'Projects', url: '#projects' },
-      { label: 'Curation', url: '#skills' },
-      { label: 'Testimonials', url: '#testimonials' },
-      { label: 'Journal', url: '#blogs' }
+      { label: 'Projects', url: '/projects' },
+      { label: 'Curation', url: '/skills' },
+      { label: 'Testimonials', url: '/testimonials' },
+      { label: 'Journal', url: '/articles' }
     ]
   },
   typewriterRoles: { type: String, default: 'Refayet Hossen, Full Stack Developer, Shopify Developer' },

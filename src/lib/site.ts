@@ -11,6 +11,7 @@ import Setting from '@/models/Setting';
 import Service from '@/models/Service';
 import Experience from '@/models/Experience';
 import { fileUrl, toAsset, type Asset } from './media';
+import { SECTIONS, toPath } from './paths';
 import { resolveContent } from './site-content';
 
 /** Canonical address, and the second address the same site is served from. Both editable under Search (SEO). */
@@ -165,8 +166,8 @@ async function loadSite() {
       heroText: text(s.heroSubtitle),
       heroStack: text(s.heroSpecializationText),
       roles: text(s.typewriterRoles).split(',').map((r) => r.trim()).filter(Boolean),
-      button1: { label: text(s.heroBtn1Text, 'See my work'), href: text(s.heroBtn1Url, '#projects') },
-      button2: { label: text(s.heroBtn2Text, 'Contact me'), href: text(s.heroBtn2Url, '#contact') },
+      button1: { label: text(s.heroBtn1Text, 'See my work'), href: toPath(text(s.heroBtn1Url, '/projects')) },
+      button2: { label: text(s.heroBtn2Text, 'Contact me'), href: toPath(text(s.heroBtn2Url, '/contact')) },
       available: s.heroShowFreelanceBadge !== false ? text(s.heroFreelanceText, text(s.aboutAvailability)) : '',
       portrait: await toAsset('settings', sid, 'logoImage', s.logoImage),
       photo: await toAsset('settings', sid, 'aboutImage', s.aboutImage),
@@ -186,7 +187,7 @@ async function loadSite() {
       github: webUrl(s.github),
       linkedin: webUrl(s.linkedin),
       footer: text(s.footerText, `© ${new Date().getFullYear()} Refayet Hossen`),
-      nav: (Array.isArray(s.navbarLinks) ? s.navbarLinks : []).map((l: any) => ({ label: text(l?.label), url: text(l?.url) })).filter((l: any) => l.label && l.url) as { label: string; url: string }[],
+      nav: (Array.isArray(s.navbarLinks) ? s.navbarLinks : []).map((l: any) => ({ label: text(l?.label), url: toPath(text(l?.url)) })).filter((l: any) => l.label && l.url) as { label: string; url: string }[],
       categories: text(s.projectCategories).split(',').map((c) => c.trim()).filter(Boolean),
       perRow: Math.min(4, Math.max(2, Number(s.projectsPerRow) || 3)),
       seo: {
@@ -200,7 +201,7 @@ async function loadSite() {
 export type Site = Awaited<ReturnType<typeof loadSite>>;
 export type SitePost = Site['posts'][number];
 
-const cachedSite = unstable_cache(loadSite, ['site-v2'], { tags: [SITE_TAG], revalidate: 3600 });
+const cachedSite = unstable_cache(loadSite, ['site-v3'], { tags: [SITE_TAG], revalidate: 3600 });
 
 let buildCopy: Promise<Site> | undefined;
 
@@ -218,7 +219,7 @@ export const getSite = cache((): Promise<Site> => {
 /** Call after any admin change so the public pages pick it up on the next visit. */
 export function refreshSite() {
   revalidateTag(SITE_TAG, { expire: 0 });
-  for (const path of ['/', '/work', '/blog', '/sitemap.xml', '/robots.txt']) revalidatePath(path);
+  for (const path of ['/', '/work', '/blog', '/sitemap.xml', '/robots.txt', ...Object.keys(SECTIONS).map((p) => `/${p}`)]) revalidatePath(path);
   revalidatePath('/(site)/work/[slug]', 'page');
   revalidatePath('/(site)/blog/[slug]', 'page');
 

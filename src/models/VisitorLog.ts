@@ -30,6 +30,7 @@ const VisitorLogSchema: Schema = new Schema(
   { timestamps: true }
 );
 VisitorLogSchema.index({ createdAt: -1 });
+VisitorLogSchema.index({ action: 1, createdAt: -1 });
 
 // Delete model cached during dev reload if present
 if (process.env.NODE_ENV === 'development' && mongoose.models.VisitorLog) {

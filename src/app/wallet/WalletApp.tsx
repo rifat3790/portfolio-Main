@@ -3,9 +3,9 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Download, Lock } from 'lucide-react';
-import { FeedbackProvider, LoadState, useFeedback } from '../admin/ui';
+import { FeedbackProvider, LoadState, offer, useFeedback } from '../admin/ui';
 
-const WalletManager = dynamic(() => import('../admin/components/WalletManager'), { loading: () => <LoadState error="" retry={() => {}} /> });
+const WalletPanel = dynamic(() => import('../admin/wallet/Wallet'), { loading: () => <LoadState error="" retry={() => {}} /> });
 
 interface InstallEvent extends Event { prompt: () => Promise<void> }
 
@@ -61,11 +61,12 @@ function Wallet({ unlocked }: { unlocked: boolean }) {
   return (
     <>
       <header className="w-top">{logo}<strong>Personal Wallet</strong>{installButton}<button type="button" className="a-icon" onClick={lock} aria-label="Lock wallet"><Lock size={18} /></button></header>
-      <main className="w-body"><WalletManager showToast={toast} /></main>
+      <main className="w-body"><WalletPanel base="/wallet" /></main>
     </>
   );
 }
 
-export default function WalletApp(props: { unlocked: boolean }) {
+export default function WalletApp({ data, ...props }: { unlocked: boolean; data: Record<string, Promise<unknown>> }) {
+  useState(() => Object.entries(data).forEach(([path, d]) => offer(path, d)));
   return <FeedbackProvider><Wallet {...props} /></FeedbackProvider>;
 }

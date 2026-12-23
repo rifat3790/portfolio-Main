@@ -6,6 +6,7 @@ import Blog from '@/models/Blog';
 import Service from '@/models/Service';
 import Experience from '@/models/Experience';
 import { UserError } from './api';
+import dbConnect from './db';
 import { MEDIA_FIELDS, externalizeMedia, restoreMedia, type MediaCollection } from './media';
 import { slugify } from './site';
 
@@ -21,12 +22,20 @@ export function modelFor(resource: string) {
   return MODELS[resource];
 }
 
+export const isResource = (name: string) => Object.hasOwn(MODELS, name);
+
 export function checkId(id: string) {
   if (!mongoose.isValidObjectId(id)) throw new UserError('This item does not exist.', 404);
 }
 
 export const toClient = (resource: string, doc: Doc) =>
   resource in MEDIA_FIELDS ? externalizeMedia(resource as MediaCollection, doc) : doc;
+
+export async function listContent(resource: string) {
+  await dbConnect();
+  const docs = await modelFor(resource).find({}).sort({ order: 1, createdAt: -1 }).lean();
+  return docs.map((doc) => toClient(resource, doc as Doc));
+}
 
 /** Cleans submitted form data. `stored` is the current document when editing. */
 export async function toStorage(resource: string, input: Doc, stored?: Doc): Promise<Doc> {

@@ -55,8 +55,8 @@ export async function PUT(req: NextRequest, segmentData: { params: Params }) {
 
     await existing.save();
 
-    // Cascade updates to all subsequent months automatically
-    await syncAndCascadeWalletMonths();
+    // Carry the change into all later months.
+    const months = await syncAndCascadeWalletMonths();
 
     // Check for newly added expenses for email alerts
     if (existing.expenses && existing.expenses.length > oldExpenseCount) {
@@ -84,9 +84,7 @@ export async function PUT(req: NextRequest, segmentData: { params: Params }) {
       }).catch(err => console.error('Error sending loan alert email:', err));
     }
 
-    // Fetch freshly cascaded document
-    const refreshed = await WalletMonth.findById(id);
-    return NextResponse.json(refreshed || existing);
+    return NextResponse.json(months.find((m) => String(m._id) === id) || existing);
   } catch (error) {
     console.error('Error updating wallet month:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

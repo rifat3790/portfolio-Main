@@ -7,12 +7,9 @@ import Silk from './_ui/Silk';
 import Wide from './_ui/Wide';
 import './site.css';
 
-/** "#projects" style links from the admin also have to work on inner pages. */
-const toHref = (url: string) => (url.startsWith('#') ? `/${url}` : url);
-
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { settings: s, content, services } = await getSite();
-  const links = s.nav.map((l) => ({ ...l, url: toHref(l.url) }));
+  const links = s.nav;
   const socials = [
     s.github && { label: 'GitHub', href: s.github },
     s.linkedin && { label: 'LinkedIn', href: s.linkedin },
@@ -28,8 +25,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <Link href="/" className="brand">{s.brand}</Link>
         <nav aria-label="Main">{links.map((l) => <Link key={l.url + l.label} href={l.url} data-text={l.label}><span>{l.label}</span></Link>)}</nav>
         <ThemeToggle />
-        <Link href="/#contact" className="btn btn-sun nav-cta"><Go>{content.sections.hireLabel}</Go></Link>
-        <MobileMenu links={[...links, { label: content.sections.hireLabel, url: '/#contact' }]}>
+        <Link href="/contact" className="btn btn-sun nav-cta"><Go>{content.sections.hireLabel}</Go></Link>
+        <MobileMenu links={[...links, { label: content.sections.hireLabel, url: '/contact' }]}>
           {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
           {socialLinks}
         </MobileMenu>
@@ -48,11 +45,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <div>
               <h3>Pages</h3>
               {links.map((l) => <Link key={l.url + l.label} href={l.url}>{l.label}</Link>)}
-              <Link href="/work">All projects</Link>
+              {!links.some((l) => l.url === '/work') && <Link href="/work">All projects</Link>}
             </div>
             <div>
               <h3>Services</h3>
-              {services.slice(0, 6).map((v) => <Link key={v.id} href="/#services">{v.title}</Link>)}
+              {services.slice(0, 6).map((v) => <Link key={v.id} href="/services">{v.title}</Link>)}
             </div>
             <div>
               <h3>Contact</h3>
@@ -65,8 +62,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <Wide as="p" text={s.name.replace(/^Md\.?\s+/i, '')} lines={[1, 2]} em={[4, 2.4]} live className="footer-name" />
           <div className="footer-end">
             <p>{s.footer}</p>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the admin has its own styles, so load it fresh */}
-            <a href="/admin" rel="nofollow">Admin</a>
             <a href="#top">Back to top</a>
           </div>
         </div>

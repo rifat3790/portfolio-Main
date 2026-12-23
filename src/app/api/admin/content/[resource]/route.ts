@@ -1,14 +1,10 @@
 import { adminRoute } from '@/lib/api';
-import { checkId, modelFor, toClient, toStorage } from '@/lib/resources';
+import { checkId, listContent, modelFor, toClient, toStorage } from '@/lib/resources';
 import { refreshSite } from '@/lib/site';
 
 type Ctx = { params: Promise<{ resource: string }> };
 
-export const GET = adminRoute<Ctx>(async (_req, { params }) => {
-  const { resource } = await params;
-  const docs = await modelFor(resource).find({}).sort({ order: 1, createdAt: -1 }).lean();
-  return docs.map((doc) => toClient(resource, doc as Record<string, unknown>));
-});
+export const GET = adminRoute<Ctx>(async (_req, { params }) => listContent((await params).resource));
 
 export const POST = adminRoute<Ctx>(async (req, { params }) => {
   const { resource } = await params;

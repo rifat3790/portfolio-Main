@@ -5,7 +5,7 @@ export type Values = Record<string, unknown>;
 export interface Field {
   name: string;
   label: string;
-  type?: 'text' | 'textarea' | 'number' | 'url' | 'email' | 'select' | 'checkbox' | 'image' | 'images' | 'file' | 'tags' | 'list';
+  type?: 'text' | 'textarea' | 'number' | 'date' | 'url' | 'email' | 'select' | 'checkbox' | 'image' | 'images' | 'file' | 'tags' | 'list';
   hint?: string;
   required?: boolean;
   half?: boolean;
@@ -209,7 +209,7 @@ export const SETTINGS: Record<string, SettingsPage> = {
         { name: 'whatsapp', label: 'WhatsApp number', half: true, hint: 'With country code.' },
         { name: 'github', label: 'GitHub profile', type: 'url', half: true }, { name: 'linkedin', label: 'LinkedIn profile', type: 'url', half: true },
       ] },
-      { title: 'Menu', fields: [{ name: 'navbarLinks', label: 'Link', type: 'list', fields: [{ name: 'label', label: 'Text', required: true, half: true }, { name: 'url', label: 'Link', required: true, half: true, hint: 'For example #projects or /blog' }] }] },
+      { title: 'Menu', fields: [{ name: 'navbarLinks', label: 'Link', type: 'list', fields: [{ name: 'label', label: 'Text', required: true, half: true }, { name: 'url', label: 'Link', required: true, half: true, hint: 'For example /about, /projects, /work or /blog' }] }] },
       { title: 'Projects', fields: [
         { name: 'projectCategories', label: 'Categories', hint: 'Separate with commas.' },
         { name: 'projectsPerRow', label: 'Columns on the projects page', type: 'number', min: 2, max: 4, half: true },

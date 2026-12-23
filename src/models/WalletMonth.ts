@@ -143,6 +143,7 @@ const SavingsGoalSchema: Schema = new Schema({
   name: { type: String, required: true },
   target: { type: Number, required: true, min: 0 },
   current: { type: Number, required: true, default: 0 },
+  deadline: { type: Date },
   category: { type: String, required: true, default: 'Other' },
 });
 
@@ -150,6 +151,7 @@ const RecurringBillSchema: Schema = new Schema({
   name: { type: String, required: true },
   amount: { type: Number, required: true, min: 0 },
   category: { type: String, required: true, default: 'Utility' },
+  dueDay: { type: Number, min: 1, max: 31 },
 });
 
 const AssetSchema: Schema = new Schema({

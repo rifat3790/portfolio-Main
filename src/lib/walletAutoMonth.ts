@@ -138,15 +138,10 @@ export async function ensureCurrentMonthCreated() {
   const now = new Date();
   const currentMonthName = now.toLocaleString('en-US', { month: 'long', year: 'numeric' }); // e.g. "September 2026"
 
-  const existing = await WalletMonth.findOne({ monthName: currentMonthName });
-  if (existing) {
-    await syncAndCascadeWalletMonths();
-    return { created: false, monthName: currentMonthName, month: existing };
-  }
-
-  // Find the latest existing month sheet (sorted chronologically)
-  const allMonths = await WalletMonth.find({});
-  allMonths.sort((a, b) => parseMonthDate(a.monthName, a.createdAt) - parseMonthDate(b.monthName, b.createdAt));
+  // Reads every month once, up to date and in order.
+  const allMonths = await syncAndCascadeWalletMonths();
+  const existing = allMonths.find((m) => m.monthName === currentMonthName);
+  if (existing) return { created: false, monthName: currentMonthName, month: existing, months: allMonths };
   const previousMonth = allMonths.length > 0 ? allMonths[allMonths.length - 1] : null;
 
   let carriedOverSavings = 0;
@@ -216,7 +211,5 @@ export async function ensureCurrentMonthCreated() {
     assets: inheritedAssets,
   });
 
-  await syncAndCascadeWalletMonths();
-
-  return { created: true, monthName: currentMonthName, month: newMonth };
+  return { created: true, monthName: currentMonthName, month: newMonth, months: await syncAndCascadeWalletMonths() };
 }

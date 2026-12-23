@@ -1,7 +1,8 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { sectionOf, toPath } from '@/lib/paths';
 import type Lenis from 'lenis';
 
 /**
@@ -20,18 +21,63 @@ interface Letters { el: HTMLElement; size: [number, number][]; base: number; now
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 
+function scrollToSection(el: HTMLElement, lenis: Lenis | null, instant = !('motion' in document.documentElement.dataset)) {
+  const top = el.id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+  if (lenis && !instant) lenis.scrollTo(top, { duration: Math.min(1.8, 0.7 + Math.abs(top - scrollY) / 9000), easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) });
+  else scrollTo({ top, behavior: instant ? 'instant' : 'smooth' });
+  if (el.id === 'top') return;
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+}
+
 export default function Motion() {
   const path = usePathname();
+  const lenis = useRef<Lenis | null>(null);
+  const shown = useRef<string>(undefined);
 
   // Smooth wheel scrolling: loaded after the page is ready, and never on touch screens.
   useEffect(() => {
     if (!('motion' in document.documentElement.dataset) || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    let lenis: Lenis | undefined, gone = false;
+    let gone = false;
     const timer = setTimeout(() => import('lenis').then(({ default: L }) => {
-      if (!gone) lenis = new L({ autoRaf: true, lerp: 0.13, anchors: true });
+      if (!gone) lenis.current = new L({ autoRaf: true, lerp: 0.13 });
     }), 600);
-    return () => { gone = true; clearTimeout(timer); lenis?.destroy(); };
+    return () => { gone = true; clearTimeout(timer); lenis.current?.destroy(); lenis.current = null; };
   }, []);
+
+  // Links to a section of the page that is open scroll there. The address changes to "/about", never to "#about".
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
+      if (!link || e.button || e.ctrlKey || e.metaKey || e.shiftKey || link.target || link.origin !== location.origin) return;
+      const within = link.getAttribute('href')!.startsWith('#');
+      const id = within ? link.hash.slice(1) : document.querySelector('.hero') ? sectionOf(link.pathname) : undefined;
+      const target = id && document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      if (!within && link.pathname !== location.pathname) {
+        shown.current = link.pathname;
+        history.pushState(null, '', link.pathname);
+      }
+      scrollToSection(target, lenis.current);
+    };
+    // An old "/#about" link becomes "/about"; the effect below then scrolls there.
+    const tidy = () => { const to = toPath(location.hash); if (location.pathname === '/' && to !== '/' && to.startsWith('/')) history.replaceState(null, '', to); };
+    tidy();
+    document.addEventListener('click', click, true);
+    addEventListener('hashchange', tidy);
+    return () => { document.removeEventListener('click', click, true); removeEventListener('hashchange', tidy); };
+  }, []);
+
+  // Arriving at "/about" from another page, or by typing it, opens the homepage at that section.
+  useEffect(() => {
+    const first = shown.current === undefined, known = shown.current === path;
+    shown.current = path;
+    const id = sectionOf(path), target = id && id !== 'top' && document.getElementById(id);
+    if (known || !target) return;
+    const timer = setTimeout(() => scrollToSection(target, first ? null : lenis.current, first), 60);
+    return () => clearTimeout(timer);
+  }, [path]);
 
   useEffect(() => {
     const root = document.documentElement;

@@ -10,17 +10,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    await dbConnect();
-    // Ensure current month sheet exists automatically
-    await ensureCurrentMonthCreated();
-
-    // Recalculate & cascade opening balances and pending loans across all months
-    await syncAndCascadeWalletMonths();
-
-    // Fetch all months and sort chronologically by calendar date
-    const months = await WalletMonth.find({}).lean();
-    months.sort((a, b) => parseMonthDate(a.monthName, a.createdAt) - parseMonthDate(b.monthName, b.createdAt));
-
+    // Creates the sheet of this month if needed and carries balances and loans forward.
+    const { months } = await ensureCurrentMonthCreated();
     return NextResponse.json(months);
   } catch (error) {
     console.error('Error fetching wallet months:', error);
