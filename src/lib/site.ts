@@ -203,7 +203,7 @@ async function loadSite() {
 export type Site = Awaited<ReturnType<typeof loadSite>>;
 export type SitePost = Site['posts'][number];
 
-const cachedSite = unstable_cache(loadSite, ['site-v4'], { tags: [SITE_TAG], revalidate: 3600 });
+const cachedSite = unstable_cache(loadSite, ['site-v5'], { tags: [SITE_TAG], revalidate: 3600 });
 
 let buildCopy: Promise<Site> | undefined;
 
