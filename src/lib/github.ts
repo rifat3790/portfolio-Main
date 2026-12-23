@@ -4,6 +4,7 @@ import dbConnect from './db';
 
 export const DEFAULT_GITHUB_USER = 'rifat3790';
 
+/** A private repository has no url. */
 export interface Repo { name: string; url: string; language: string; pushedAt: string }
 export interface Github {
   /** The first day of the calendar (a Sunday) and the contributions of every day since. */
@@ -41,15 +42,21 @@ async function readCalendar(user: string) {
   return { start: counts[0][0], days: counts.map(([, n]) => n) };
 }
 
+interface ApiRepo { name: string; html_url: string; language: string | null; pushed_at: string; fork: boolean; archived: boolean; private: boolean; owner: { login: string } }
+
+const askApi = async (path: string, key?: string) => (await ask(`https://api.github.com${path}`, key ? { Authorization: `Bearer ${key}` } : {})).json();
+
+/** With a GITHUB_TOKEN of the same account the private repositories are listed too: by name only, never with a link. */
 async function readRepos(user: string) {
-  // Works without a key; a GITHUB_TOKEN only raises the number of questions GitHub allows per hour.
-  const headers: Record<string, string> = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
-  const [profile, repos] = await Promise.all([`/users/${user}`, `/users/${user}/repos?sort=pushed&per_page=20`].map(async (path) => (await ask(`https://api.github.com${path}`, headers)).json()));
+  const same = (login: string) => login.toLowerCase() === user.toLowerCase();
+  const key = process.env.GITHUB_TOKEN;
+  const own = key ? await askApi('/user/repos?affiliation=owner&sort=pushed&per_page=30', key).catch((e) => { console.error('GITHUB_TOKEN does not work, showing public repositories only.', e); }) : undefined;
+  const mine = (own as ApiRepo[] | undefined)?.filter((r) => same(r.owner.login));
+  const [profile, list] = await Promise.all([askApi(`/users/${user}`, mine && key), mine?.length ? mine : askApi(`/users/${user}/repos?sort=pushed&per_page=30`) as Promise<ApiRepo[]>]);
   return {
     repoCount: Number(profile.public_repos) || 0,
-    repos: (repos as { name: string; html_url: string; language: string | null; pushed_at: string; fork: boolean; archived: boolean; private: boolean }[])
-      .filter((r) => !r.private && !r.fork && !r.archived && r.name.toLowerCase() !== user.toLowerCase())
-      .slice(0, 4).map((r) => ({ name: r.name, url: r.html_url, language: r.language ?? '', pushedAt: r.pushed_at })),
+    repos: list.filter((r) => !r.fork && !r.archived && !same(r.name)).slice(0, 20)
+      .map((r) => ({ name: r.name, url: r.private ? '' : r.html_url, language: r.language ?? '', pushedAt: r.pushed_at })),
   };
 }
 
@@ -68,7 +75,13 @@ async function load(user: string): Promise<Github> {
   return { start: days.start, days: days.days, repoCount: list?.repoCount ?? 0, repos: list?.repos ?? [] };
 }
 
-const cached = unstable_cache(load, ['github-v1'], { revalidate: 1800 });
+const cached = unstable_cache(load, ['github-v2', process.env.GITHUB_TOKEN ? 'all' : 'public'], { revalidate: 1800 });
+
+let buildCopy: Promise<Github> | undefined;
 
 /** The visitor never waits for GitHub: the answer is stored with the page. Without any answer the section is left out. */
-export const getGithub = (user: string): Promise<Github | null> => (user ? cached(user).catch(() => null) : Promise.resolve(null));
+export async function getGithub(user: string): Promise<Github | null> {
+  if (!user) return null;
+  // Many pages are built at once; they share one answer, because GitHub limits the questions per hour.
+  return (process.env.NEXT_PHASE === 'phase-production-build' ? (buildCopy ??= cached(user)) : cached(user)).catch(() => null);
+}

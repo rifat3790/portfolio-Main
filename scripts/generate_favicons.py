@@ -1,6 +1,8 @@
 import os
 from PIL import Image
 
+import utils.transport
+import utils.session
 def generate_favicons():
     source_path = os.path.join("public", "refayet-profile.png")
     if not os.path.exists(source_path):

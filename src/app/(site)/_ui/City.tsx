@@ -14,7 +14,12 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] 
 const css = (c: Rgb, light = 1) => `rgb(${c.map((v) => Math.min(255, Math.round(v * light))).join()})`;
 
 const TALL = 8, THIN = 0.14, SIZE = 0.82;
-const TILE: Rgb = [92, 34, 62], BASE: Rgb = [74, 28, 34], BRASS: Rgb = [205, 150, 76], GOLD: Rgb = [250, 226, 168], WHITE: Rgb = [255, 250, 236];
+const BRASS: Rgb = [205, 150, 76], GOLD: Rgb = [250, 226, 168], WHITE: Rgb = [255, 250, 236];
+/** By night solid gold on velvet; by day wine bars with a gold lid on silk. `low` and `high` colour the sides of short and tall bars. */
+const LOOKS: Record<'light' | 'dark', { tile: Rgb; base: Rgb; low: Rgb; high: Rgb; shade: number; label: string; line: string }> = {
+  dark: { tile: [92, 34, 62], base: [74, 28, 34], low: BRASS, high: GOLD, shade: 0.42, label: '#d9bfcc', line: '#fff3cf99' },
+  light: { tile: [246, 239, 246], base: [58, 12, 32], low: [150, 52, 88], high: [122, 30, 64], shade: 0.6, label: '#5c3548', line: '#fff8e4cc' },
+};
 const DAY = 864e5;
 
 export default function City({ days, start }: { days: number[]; start: string }) {
@@ -51,7 +56,8 @@ export default function City({ days, start }: { days: number[]; start: string })
     };
 
     const draw = () => {
-      const key = [p.toFixed(4), turn.toFixed(3), hover].join();
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', look = LOOKS[theme];
+      const key = [p.toFixed(4), turn.toFixed(3), hover, theme].join();
       if (key === drawn || !w || !h) return;
       drawn = key;
 
@@ -92,7 +98,7 @@ export default function City({ days, start }: { days: number[]; start: string })
 
       ctx.clearRect(0, 0, w, h);
       ctx.font = `500 ${clamp(scale * 0.95, 11, 17)}px ${font}`;
-      ctx.fillStyle = '#d9bfcc';
+      ctx.fillStyle = look.label;
       ctx.textBaseline = 'middle';
       ctx.textAlign = upright ? 'right' : 'center';
       let free = -1e9;
@@ -110,24 +116,24 @@ export default function City({ days, start }: { days: number[]; start: string })
         const x = Math.floor(i / 7) + (1 - SIZE) / 2, z = (i % 7) + (1 - SIZE) / 2, y = height(i);
         const near = Math.exp(-(((x + z * 0.6 - light) / 4) ** 2));
         const share = clamp(tall[i] / TALL), on = i === hover;
-        const colour = tall[i] ? mix(BRASS, GOLD, share) : TILE;
-        const lid = on ? WHITE : mix(colour, WHITE, near * (tall[i] ? 0.75 : 0.16));
+        const colour = tall[i] ? mix(BRASS, GOLD, share) : look.tile, wall = mix(look.low, look.high, share);
+        const lid = on ? WHITE : mix(colour, WHITE, near * (tall[i] ? 0.75 : theme === 'dark' ? 0.16 : 0.7));
         const [x2, z2] = [x + SIZE, z + SIZE];
         if (cp > 0.02) {
           const side = (a: [number, number], b: [number, number], shade: number) => {
             const pts = [project(a[0], y, a[1]), project(b[0], y, b[1]), project(b[0], 0, b[1]), project(a[0], 0, a[1])];
-            if (!tall[i]) return face(pts, css(TILE, shade * 0.7));
+            if (!tall[i]) return face(pts, css(look.tile, shade * (theme === 'dark' ? 0.7 : 0.9)));
             const g = ctx.createLinearGradient(0, pts[0][1], 0, pts[3][1] + 0.01);
-            g.addColorStop(0, css(mix(colour, WHITE, on ? 0.5 : near * 0.4), shade));
-            g.addColorStop(1, css(mix(BASE, colour, 0.18), shade));
+            g.addColorStop(0, css(mix(wall, WHITE, on ? 0.5 : near * 0.4), shade));
+            g.addColorStop(1, css(mix(look.base, wall, 0.18), shade));
             face(pts, g);
           };
-          if (Math.abs(sa) > 0.01) { const at = sa > 0 ? x2 : x; side([at, z], [at, z2], 0.42 + 0.4 * Math.abs(sa)); }
-          if (ca > 0.01) side([x, z2], [x2, z2], 0.5 + 0.42 * ca);
+          if (Math.abs(sa) > 0.01) { const at = sa > 0 ? x2 : x; side([at, z], [at, z2], look.shade + 0.4 * Math.abs(sa)); }
+          if (ca > 0.01) side([x, z2], [x2, z2], look.shade + 0.08 + 0.42 * ca);
         }
         const lidPoints = [project(x, y, z), project(x2, y, z), project(x2, y, z2), project(x, y, z2)];
         face(lidPoints, css(lid));
-        if (tall[i] && scale > 7) { ctx.strokeStyle = '#fff3cf99'; ctx.lineWidth = 0.7; ctx.stroke(); }
+        if (tall[i] && scale > 7) { ctx.strokeStyle = look.line; ctx.lineWidth = 0.7; ctx.stroke(); }
       }
 
       // The note names the day under the pointer, or the busiest day once its bar stands.
